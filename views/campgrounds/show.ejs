@@ -13,6 +13,10 @@
 
     <p> <a href="/campgrounds/<%=camp._id%>/edit">Edit</a></p>
 
+    <form action="/campgrounds/<%=camp._id%>?_method=DELETE" method="POST">
+     <button>DELETE</button>   
+    </form>
+
     <footer>
     <a href="/campgrounds">All Campgrounds</a>
     </footer>
