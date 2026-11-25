@@ -42,3 +42,36 @@ module.exports.places = [
     'Cliffs',
     'Hollow'
 ]
+
+module.exports.descriptions=
+['Surrounded by rolling hills, this site is perfect for stargazing and quiet evenings.',
+    'A cozy campground near a waterfall, with cool mist and the sound of running water all day.',
+    'Spacious pitches under shady trees, great for big groups and weekend get-togethers.',
+    'Enjoy fresh mountain air, hiking trails right at your doorstep, and warm campfire nights.',
+    'A peaceful beachside site where you can fall asleep to the sound of the waves.',
+    'Easy to reach and well kept, with clean washrooms and a friendly, welcoming atmosphere.',
+    'Wide open fields, golden sunsets, and plenty of room to set up your tent and relax.',
+    'A hidden gem deep in the woods, with winding paths and plenty of wildlife to spot.',
+    'Perfect for beginners, with marked pitches, nearby water, and helpful staff on site.',
+    'Camp beside a calm stream, cook over an open fire, and enjoy slow, unhurried mornings.',
+    'A quiet lakeside spot with shaded pitches, fresh air, and a peaceful view at sunrise.',
+    'Pitch your tent among tall pine trees and enjoy a campfire under a sky full of stars.',
+    'A family-friendly campground with flat grounds, clean facilities, and plenty of space for kids to play.',
+    'Wake up to birdsong and misty mornings in this peaceful forest hideaway.',
+    'A rugged hilltop site with wide views, perfect for hikers and sunset watchers.',
+    'Relax by the river, go fishing, or explore the nearby walking trails.',
+    'A simple and affordable camping spot close to the road but surrounded by nature.',
+    'Open meadows, soft grass, and cool evening breezes make this a great weekend escape.',
+    'Hidden away from the crowds, this secluded site is ideal for anyone wanting calm and quiet.',
+    'A scenic campsite with fire pits, picnic tables, and easy access to local attractions.',
+        'A breezy clifftop site with sweeping views of the valley and bright, starry nights.',
+    'Tucked beside a quiet farm, this campground offers fresh air, open skies, and peaceful mornings.',
+    'Set among tall grasses and wildflowers, this spot is great for photography and slow walks.',
+    'A shaded riverside camp where you can swim, paddle, and relax after a long day of exploring.',
+    'Perfect for a short getaway, with level ground, firewood nearby, and a calm, friendly vibe.',
+    'Surrounded by rocky outcrops and tall trees, this site feels wild but is still easy to reach.',
+    'Enjoy cool evenings, crackling fires, and the sound of crickets in this peaceful countryside camp.',
+    'A lakeside retreat with soft sand, calm water, and plenty of space to unwind with friends.',
+    'Nestled in a quiet forest clearing, this campground is ideal for anyone seeking real peace.',
+    'A scenic spot near local trails and viewpoints, great for early risers and sunrise chasers.'
+]
