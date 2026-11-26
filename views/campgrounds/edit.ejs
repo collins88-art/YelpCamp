@@ -3,37 +3,52 @@
 <div class="row">
     <h1 class="text-center">Edit Campground</h1>
     <div class="col-6 offset-3">
-         <form action="/campgrounds/<%=camp._id%>?_method=PUT" method="POST">
+         <form action="/campgrounds/<%=camp._id%>?_method=PUT" method="POST" novalidate class="validated-form">
 
         <div class="mb-3">
             <label class="form-label" for="title">Title</label>
             <input class="form-control" type="text" name="campground[title]" id="title" placeholder="title" 
-            value="<%=camp.title %>">
+            value="<%=camp.title %>"required>
+            <div class="valid-feedback">Looks good</div>
         </div>
         <%# Location %>
         <div class="mb-3">
             <label class="form-label" for="location">Location</label>
             <input class="form-control" type="text" name="campground[location]" id="location" placeholder="location"
-            value="<%=camp.location %>">
+            value="<%=camp.location %>"required>
+
+            <div class="valid-feedback">Looks good</div>
         </div>
         <%# Price %>
     <div class="mb-3">  
         <div class="input-group ">
             <label class="form-label" for="price">Campground Price</label>
             <span class="input-group-text" id="price-label">$</span>
-            <input type="text" id="price" class="form-control" placeholder="0.00" aria-label="price" aria-describedby="price-label" name="campground[price]" value="<%=camp.price %>">
+            <input type="text" id="price" class="form-control" placeholder="0.00" aria-label="price" aria-describedby="price-label" name="campground[price]" value="<%=camp.price %>"required>
+
+
+            <div class="valid-feedback">Looks good</div>
         </div>
     </div>  
         <%# Image %>
         <div class="mb-3">
             <label class="form-label" for="image">Image Url</label>
             <input class="form-control" type="text" name="campground[image]" id="image" placeholder="image"
-            value="<%=camp.image %>">
+            value="<%=camp.image %>"required>
+
+
+
+            <div class="valid-feedback">Looks good</div>
         </div>
         <%# Description %>
         <div class="mb-3">
             <label class="form-label" for="description">Description</label>
-            <textarea  class="form-control" type="text" name="campground[description]" id="description" placeholder="description"><%=camp.description %></textarea>
+            <textarea  class="form-control" type="text" name="campground[description]" id="description" placeholder="description"required><%=camp.description %></textarea>
+
+
+
+
+            <div class="valid-feedback">Looks good</div>
         </div>
         <%# Button %>
         <div class="mb-3">
