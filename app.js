@@ -6,7 +6,8 @@ const ejsMate = require('ejs-mate');
 const catchAsync=require('./utils/catchAsync');
 const ExpressError=require('./utils/ExpressError');
 const Campground=require('./models/campground');
-const {campgroundSchema}=require('./schemas')
+const {campgroundSchema}=require('./schemas');
+const Review=require('./models/reviews');
 
 mongoose.connect('mongodb://localhost:27017/yelp-camp')
     .then(() => console.log('Database connected'))
@@ -69,6 +70,16 @@ app.put('/campgrounds/:id',validateCampground,catchAsync(async(req,res)=>{
     const {id}=req.params;
     const campground= await Campground.findByIdAndUpdate(id,{...req.body.campground})
     res.redirect(`/campgrounds/${campground.id}`)
+}));
+
+app.post('/campgrounds/:id/reviews',catchAsync(async(req,res)=>{
+     const campground=await Campground.findById(req.params.id)
+     const review=new Review(req.body.review)
+     campground.reviews.push(review)
+     await campground.save();
+     await review.save();
+     res.redirect(`/campgrounds/${campground._id}`);
+
 }));
 
 
