@@ -39,5 +39,12 @@
             <div class="valid-feedback">Looks good</div>
             <button class="btn btn-success">Submit</button>
         </form>
+        <%# Showing reviews %>
+        <% for(let review of camp.reviews){ %>
+            <div class="mb-3">
+                <p>Ratings:<%=review.rating %></p>
+                <p>Review:<%=review.body %></p>
+            </div>
+            <% } %>
     </div>
 </div>
