@@ -9,3 +9,11 @@ module.exports.campgroundSchema =Joi.object({
             description:Joi.string().required()
         }).required()
     });
+
+// Reviews
+module.exports.reviewSchema=Joi.object({
+    review:Joi.object({
+        rating:Joi.number().required().min(1),
+        body:Joi.string().required()
+    }).required()
+});    

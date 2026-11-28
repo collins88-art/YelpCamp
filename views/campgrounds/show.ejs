@@ -26,7 +26,7 @@
         </div>
         <h5>Leave a reveiw</h5>
         <%# review page %>
-        <form action="/campgrounds/<%=camp._id%>/reviews" method="POST"  class="mb-3">
+        <form action="/campgrounds/<%=camp._id%>/reviews" method="POST"  class="mb-3 validated-form" novalidate>
             <%# Ratings %>
             <div class="mb-3">
                 <label class="form-label" for="rating">Ratings</label>
@@ -34,8 +34,9 @@
             </div>
             <div class="mb-3">
                 <label class="form-label" for="body">Review</label>
-                <textarea class="form-control" name="review[body]" id="body" cols="30" rows="3"></textarea>
+                <textarea class="form-control" name="review[body]" id="body" cols="30" rows="3" required></textarea>
             </div>
+            <div class="valid-feedback">Looks good</div>
             <button class="btn btn-success">Submit</button>
         </form>
     </div>
