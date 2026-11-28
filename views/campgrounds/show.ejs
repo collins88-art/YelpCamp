@@ -1,7 +1,7 @@
 <% layout('layouts/boilerplate') %>
 
 <div class="row">
-    <div class="col-4 offset-3">
+    <div class="col-4 offset-2">
         <div class="card mb-3">
                 <img src="<%=camp.image %>"class="card-img-top" alt="...">
                     <div class="card-body">
@@ -24,7 +24,10 @@
                         <a href="/campgrounds">All Campgrounds</a>
                     </div>
         </div>
-        <h5>Leave a reveiw</h5>
+      
+    </div>
+    <div class="col-4 offset-2">
+          <h5>Leave a reveiw</h5>
         <%# review page %>
         <form action="/campgrounds/<%=camp._id%>/reviews" method="POST"  class="mb-3 validated-form" novalidate>
             <%# Ratings %>
@@ -41,10 +44,11 @@
         </form>
         <%# Showing reviews %>
         <% for(let review of camp.reviews){ %>
-            <div class="mb-3">
-                <p>Ratings:<%=review.rating %></p>
-                <p>Review:<%=review.body %></p>
-            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                     <h5 class="card-title">Ratings:<%=review.rating %> </h5>
+                     <p class="card-text">Review:<%=review.body %></p>
+            </div>    
             <% } %>
     </div>
 </div>
