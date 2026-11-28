@@ -1,5 +1,5 @@
 const mongoose =require('mongoose');
-// schema
+const Review=require('./reviews');
 const Schema=mongoose.Schema
 
 const campgroundSchema= new Schema(
@@ -17,6 +17,12 @@ const campgroundSchema= new Schema(
         ]
     }
 )
+//Middleware to delete all campground related reviews
+campgroundSchema.post('findOneAndDelete',async (doc)=>{
+    if(doc){
+        await Review.deleteMany({  _id:{$in:doc.reviews}})
+    }
+})
 
 module.exports =mongoose.model('Campground',campgroundSchema);
 
