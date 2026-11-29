@@ -4,6 +4,7 @@ const mongoose=require('mongoose')
 const methodOverride=require('method-override')
 const ejsMate = require('ejs-mate');
 const session =require('express-session');
+const flash =require('connect-flash');
 const catchAsync=require('./utils/catchAsync');
 const ExpressError=require('./utils/ExpressError');
 const Campground=require('./models/campground');
@@ -38,7 +39,14 @@ const sessionConfig ={
 };
 
 app.use(session(sessionConfig));
+app.use(flash());
 
+//flash middleware
+app.use((req,res,next)=>{
+    res.locals.success=req.flash('success');
+    res.locals.error=req.flash('error');
+    next();
+})
 
 const validateReview=(req,res,next)=>{
    const {error}= reviewSchema.validate(req.body);
@@ -62,21 +70,18 @@ app.post('/campgrounds/:id/reviews',validateReview,catchAsync(async(req,res)=>{
      campground.reviews.push(review)
      await campground.save();
      await review.save();
+     req.flash('success','Review created successfuly!!')
      res.redirect(`/campgrounds/${campground._id}`);
 
 }));
 
 
-app.delete('/campgrounds/:id',catchAsync(async(req,res)=>{
-    const {id}=req.params;
-    const campground= await Campground.findByIdAndDelete(id)
-    res.redirect('/campgrounds')
-}));
 
 app.delete('/campgrounds/:id/reviews/:reviewId',catchAsync(async(req,res)=>{
         const {id,reviewId}=req.params;
         await Campground.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});
         await Review.findByIdAndDelete(reviewId) 
+        req.flash('success','Deleted review successfully')
         res.redirect(`/campgrounds/${id}`)
 }));
 app.all(/(.*)/,(req,res,next)=>{

@@ -31,17 +31,26 @@ router.get('/new',(req,res)=>{
 router.post('/',validateCampground,catchAsync(async(req,res)=>{
     const campground= new Campground(req.body.campground)
     await campground.save();
+    req.flash('success','Successfuly made new campground')
     res.redirect(`/campgrounds/${campground._id}`)
 }));
 
 // show or details route
 router.get('/:id',catchAsync(async(req,res)=>{
     const camp= await Campground.findById(req.params.id).populate('reviews');
+    if(!camp){
+        req.flash('error','Campground not found')
+        return res.redirect('/campgrounds')
+    }
     res.render('campgrounds/show',{camp})
 }));
 
 router.get('/:id/edit',catchAsync(async(req,res)=>{
     const camp=await Campground.findById(req.params.id)
+     if(!camp){
+        req.flash('error','Campground not found')
+        return res.redirect('/campgrounds')
+    }
     res.render('campgrounds/edit',{camp})
 }));
 
@@ -49,8 +58,15 @@ router.get('/:id/edit',catchAsync(async(req,res)=>{
 router.put('/:id',validateCampground,catchAsync(async(req,res)=>{
     const {id}=req.params;
     const campground= await Campground.findByIdAndUpdate(id,{...req.body.campground})
+     req.flash('success','Updated campground successfuly')
     res.redirect(`/campgrounds/${campground.id}`)
 }));
 
+router.delete('/:id',catchAsync(async(req,res)=>{
+    const {id}=req.params;
+    const campground= await Campground.findByIdAndDelete(id)
+    req.flash('success','Deleted campground successfully')
+    res.redirect('/campgrounds')
+}));
 
 module.exports=router;
