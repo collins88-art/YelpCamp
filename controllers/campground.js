@@ -1,0 +1,58 @@
+const Campground=require('../models/campground');
+
+//controllers
+//index page
+module.exports.index=async(req,res)=>{
+    const campgrounds= await Campground.find({})
+    res.render('campgrounds/index',{campgrounds})
+};
+//renderNewForm
+module.exports.renderNewForm=(req,res)=>{
+    res.render('campgrounds/new')
+};
+// createCampground
+module.exports.createCampground=async(req,res)=>{
+    const campground= new Campground(req.body.campground)
+    //assigning it to the author
+    campground.author=req.user_id
+    await campground.save();
+    req.flash('success','Successfuly made new campground')
+    res.redirect(`/campgrounds/${campground._id}`)
+};
+//showCampground
+module.exports.showCampground=async(req,res)=>{
+    const camp= await Campground.findById(req.params.id)
+    .populate(
+        {path:'reviews', //populate all the reviews on campground
+        populate:{path:'author'}    // populate the authors for each review
+    })
+    .populate('author'); // populate the author for each campground
+    if(!camp){
+        req.flash('error','Campground not found')
+        return res.redirect('/campgrounds')
+    }
+    res.render('campgrounds/show',{camp})
+}
+//renderEditForm
+module.exports.renderEditForm=async(req,res)=>{
+    const camp=await Campground.findById(req.params.id)
+     if(!camp){
+        req.flash('error','Campground not found')
+        return res.redirect('/campgrounds')
+    }
+    res.render('campgrounds/edit',{camp})
+}
+//updateCampground
+module.exports.updateCampground=async(req,res)=>{
+    const {id}=req.params;
+    const campground= await Campground.findByIdAndUpdate(id,{...req.body.campground})
+     req.flash('success','Updated campground successfuly')
+    res.redirect(`/campgrounds/${campground.id}`)
+}
+//delete campground
+module.exports.deleteCampground=async(req,res)=>{
+    const {id}=req.params;
+    const campground= await Campground.findByIdAndDelete(id)
+    req.flash('success','Deleted campground successfully')
+    res.redirect('/campgrounds')
+}
