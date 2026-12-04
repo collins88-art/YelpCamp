@@ -5,11 +5,16 @@ const methodOverride=require('method-override')
 const ejsMate = require('ejs-mate');
 const session =require('express-session');
 const flash =require('connect-flash');
+const passport=require('passport');
+const LocalStrategy=require('passport-local')
+
+
 const catchAsync=require('./utils/catchAsync');
 const ExpressError=require('./utils/ExpressError');
 const Campground=require('./models/campground');
 const {campgroundSchema,reviewSchema}=require('./schemas');
 const Review=require('./models/reviews');
+const User=require('./models/user')
 const campgroundRouter=require('./routes/campground');
 
 mongoose.connect('mongodb://localhost:27017/yelp-camp')
@@ -40,6 +45,14 @@ const sessionConfig ={
 
 app.use(session(sessionConfig));
 app.use(flash());
+
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 
 //flash middleware
 app.use((req,res,next)=>{
