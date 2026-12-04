@@ -31,6 +31,8 @@ router.get('/new',isLoggedIn,(req,res)=>{
 //saving it to our database
 router.post('/',isLoggedIn,validateCampground,catchAsync(async(req,res)=>{
     const campground= new Campground(req.body.campground)
+    //assigning it to the author
+    campground.author=req.user_id
     await campground.save();
     req.flash('success','Successfuly made new campground')
     res.redirect(`/campgrounds/${campground._id}`)
