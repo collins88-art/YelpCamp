@@ -16,6 +16,7 @@ const seedDB= async()=>{
         const randIdx=Math.floor(Math.random() *1000);
         const price=Math.floor(Math.random()*20)+10;
         const camp= new Campground({
+            author:'6b12a960a2faee4b487b064b',
             title:`${sample(descriptors)} ${sample(places)}`,
             image: `https://picsum.photos/400?random=${Math.random()}`,
             price,
