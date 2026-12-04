@@ -28,7 +28,12 @@ router.post('/',isLoggedIn,validateCampground,catchAsync(async(req,res)=>{
 
 // show or details route
 router.get('/:id',catchAsync(async(req,res)=>{
-    const camp= await Campground.findById(req.params.id).populate('reviews').populate('author');
+    const camp= await Campground.findById(req.params.id)
+    .populate(
+        {path:'reviews', //populate all the reviews on campground
+        populate:{path:'author'}    // populate the authors for each review
+    })
+    .populate('author'); // populate the author for each campground
     if(!camp){
         req.flash('error','Campground not found')
         return res.redirect('/campgrounds')

@@ -1,4 +1,6 @@
 const Campground=require('./models/campground');
+const Review=require('./models/reviews');
+
 const {campgroundSchema,reviewSchema}=require('./schemas');
 const ExpressError=require('./utils/ExpressError');
 
@@ -35,6 +37,16 @@ module.exports.isAuthor=async(req,res,next)=>{
     const findcampground=await Campground.findById(id);
     if(!findcampground.author.equals(req.user._id)){
         req.flash('error','You do not own this campground')
+       return  res.redirect(`/campgrounds/${id}`)
+    }
+    next();
+}
+
+module.exports.isReviewAuthor=async(req,res,next)=>{
+    const {id,reviewId}=req.params;
+    const findreview=await Review.findById(reviewId);
+    if(!findreview.author.equals(req.user._id)){
+        req.flash('error','You do not have permission to delete')
        return  res.redirect(`/campgrounds/${id}`)
     }
     next();
