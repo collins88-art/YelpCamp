@@ -7,15 +7,14 @@ const session =require('express-session');
 const flash =require('connect-flash');
 const passport=require('passport');
 const LocalStrategy=require('passport-local')
-
-
-const catchAsync=require('./utils/catchAsync');
 const ExpressError=require('./utils/ExpressError');
-const Campground=require('./models/campground');
-const {campgroundSchema,reviewSchema}=require('./schemas');
-const Review=require('./models/reviews');
-const User=require('./models/user')
-const campgroundRouter=require('./routes/campground');
+
+const User=require('./models/user');
+
+const campgroundRoutes=require('./routes/campground');
+const reviewRoutes=require('./routes/review')
+const UsersRoutes=require('./routes/user');
+
 
 mongoose.connect('mongodb://localhost:27017/yelp-camp')
     .then(() => console.log('Database connected'))
@@ -27,7 +26,6 @@ app.engine('ejs',ejsMate)
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
-
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -61,42 +59,16 @@ app.use((req,res,next)=>{
     next();
 })
 
-const validateReview=(req,res,next)=>{
-   const {error}= reviewSchema.validate(req.body);
-    if(error){
-        const msg=error.details.map(el => el.message).join(',')
-        throw new ExpressError(msg,400)
-    }else{
-        next()
-    }
-}
+app.use('/',UsersRoutes)
+app.use('/campgrounds',campgroundRoutes);
+app.use('/campgrounds/:id/review',reviewRoutes)
 
-app.use('/campgrounds',campgroundRouter);
 
 app.get('/', (req, res) => {
     res.render('home');
 });
 
-app.post('/campgrounds/:id/reviews',validateReview,catchAsync(async(req,res)=>{
-     const campground=await Campground.findById(req.params.id)
-     const review=new Review(req.body.review)
-     campground.reviews.push(review)
-     await campground.save();
-     await review.save();
-     req.flash('success','Review created successfuly!!')
-     res.redirect(`/campgrounds/${campground._id}`);
 
-}));
-
-
-
-app.delete('/campgrounds/:id/reviews/:reviewId',catchAsync(async(req,res)=>{
-        const {id,reviewId}=req.params;
-        await Campground.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});
-        await Review.findByIdAndDelete(reviewId) 
-        req.flash('success','Deleted review successfully')
-        res.redirect(`/campgrounds/${id}`)
-}));
 app.all(/(.*)/,(req,res,next)=>{
     next(new ExpressError('Page Not Found',404))
 })
