@@ -3,6 +3,7 @@ const Review=require('../models/reviews');
 
 //create new review
 module.exports.createReview=async(req,res)=>{
+      console.log(req.params) 
      const campground=await Campground.findById(req.params.id)
      const review=new Review(req.body.review)
      review.author=req.user._id;
