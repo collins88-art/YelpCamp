@@ -13,9 +13,11 @@ module.exports.renderNewForm=(req,res)=>{
 // createCampground
 module.exports.createCampground=async(req,res)=>{
     const campground= new Campground(req.body.campground)
+   campground.images= req.files.map(f => ({url:f.path, filename:f.filename}))
     //assigning it to the author
-    campground.author=req.user_id
+    campground.author=req.user._id
     await campground.save();
+    console.log(campground)
     req.flash('success','Successfuly made new campground')
     res.redirect(`/campgrounds/${campground._id}`)
 };
