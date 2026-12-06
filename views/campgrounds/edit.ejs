@@ -3,7 +3,7 @@
 <div class="row">
     <h1 class="text-center">Edit Campground</h1>
     <div class="col-6 offset-3">
-         <form action="/campgrounds/<%=camp._id%>?_method=PUT" method="POST" novalidate class="validated-form">
+         <form action="/campgrounds/<%=camp._id%>?_method=PUT" method="POST" novalidate class="validated-form" enctype="multipart/form-data">
 
         <div class="mb-3">
             <label class="form-label" for="title">Title</label>
@@ -32,9 +32,8 @@
     </div>  
         <%# Image %>
         <div class="mb-3">
-            <label class="form-label" for="image">Image Url</label>
-            <input class="form-control" type="text" name="campground[image]" id="image" placeholder="image"
-            value="<%=camp.image %>"required>
+            <label class="form-label" for="image">Image </label>
+            <input class="form-control" type="file" name="image" id="image" multiple placeholder="image" required>
 
 
 
