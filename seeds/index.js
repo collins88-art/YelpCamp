@@ -18,7 +18,20 @@ const seedDB= async()=>{
         const camp= new Campground({
             author:'6b12a960a2faee4b487b064b',
             title:`${sample(descriptors)} ${sample(places)}`,
-            image: `https://picsum.photos/400?random=${Math.random()}`,
+              images: [
+    {
+      url: 'https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/fwqkurpaqcv9k1cnxoml.jpg',
+      filename: 'YelpCamp/fwqkurpaqcv9k1cnxoml'
+    },
+    {
+      url: 'https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/ot3adqy1hetaloeq1j0h.jpg',
+      filename: 'YelpCamp/ot3adqy1hetaloeq1j0h'
+    },
+    {
+      url: 'https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/mdgfqk4zydealmbg8qjc.jpg',
+      filename: 'YelpCamp/mdgfqk4zydealmbg8qjc'
+    }
+               ],
             price,
             location:`${cities[randIdx].city},${cities[randIdx].state}`,
             description:`${sample(descriptions)}`
@@ -29,3 +42,5 @@ const seedDB= async()=>{
 seedDB().then(()=>{
     mongoose.connection.close()
 });   
+
+
