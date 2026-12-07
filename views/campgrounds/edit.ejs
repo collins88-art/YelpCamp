@@ -31,12 +31,12 @@
         </div>
     </div>  
         <%# Image %>
-        <!-- <div class="mb-3">
+        <div class="mb-3">
             <label class="form-label" for="image">Image </label>
             <input class="form-control" type="file" name="image" id="image" multiple placeholder="image" required>
             <div class="valid-feedback">Looks good</div>
-        </div> -->
-         <div class="mb-3">
+        </div>
+         <!-- <div class="mb-3">
             <label for="">Upload Images</label>
             <div class="form-file custom-file">
                 <input type="file" class="form-file-input" id="image" name="image"multiple>
@@ -45,16 +45,20 @@
                     <span class="form-file-button">Add More Images</span>
                 </label>
             </div>
-        </div>
+        </div> -->
         <%# Description %>
         <div class="mb-3">
             <label class="form-label" for="description">Description</label>
             <textarea  class="form-control" type="text" name="campground[description]" id="description" placeholder="description"required><%=camp.description %></textarea>
 
-
-
-
             <div class="valid-feedback">Looks good</div>
+        </div>
+
+        <%# DELETE IMAGES %>
+        <div class="mb-3">
+            <% camp.images.forEach((img,i)=>{ %>
+                <img src="<%=img.url %>" class="img-thumbnail" alt="" height="200">
+             <% }) %>   
         </div>
         <%# Button %>
         <div class="mb-3">
