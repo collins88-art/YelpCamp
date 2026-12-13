@@ -47,11 +47,16 @@ module.exports.renderEditForm=async(req,res)=>{
 //updateCampground
 module.exports.updateCampground=async(req,res)=>{
     const {id}=req.params;
+    console.log(req.body)
     const campground= await Campground.findByIdAndUpdate(id,{...req.body.campground})
     const imgs=req.files.map(f => ({url:f.path, filename:f.filename}))
     campground.images.push(...imgs);
     await campground.save();
-     req.flash('success','Updated campground successfuly')
+    if(req.body.deleteImages){
+        campground.updateOne({$pull:{images:{filename:{$in:req.body.deleteImages}}}})
+    }
+    console.log(campground)
+    req.flash('success','Updated campground successfuly')
     res.redirect(`/campgrounds/${campground.id}`)
 }
 //delete campground
