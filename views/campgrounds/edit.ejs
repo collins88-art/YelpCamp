@@ -57,7 +57,7 @@
         <%# DELETE IMAGES %>
         <div class="mb-3">
             <% camp.images.forEach((img,i)=>{ %>
-                <img src="<%=img.url %>" class="img-thumbnail" alt="" >
+                <img src="<%=img.thunbnail %>" class="img-thumbnail" alt="" >
              <% }) %>  
              <div class="form-check-inline">
                 <input type="checkbox" id="image-<%=i%>" name="deleteImages[]" value="<%=img.filename  %>">

@@ -84,10 +84,7 @@ YelpCamp/
 
 ## Next Steps
 
-- [ ] Delete images when editing a campground
-- [ ] Add maps for campground locations
-- [ ] Improve styling and responsiveness
-- [ ] Deploy the app online
+
 
 ## Author
 

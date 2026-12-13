@@ -1,5 +1,5 @@
 const Campground=require('../models/campground');
-
+const {cloudinary}=require('../cloudinary');
 //controllers
 //index page
 module.exports.index=async(req,res)=>{
@@ -53,6 +53,9 @@ module.exports.updateCampground=async(req,res)=>{
     campground.images.push(...imgs);
     await campground.save();
     if(req.body.deleteImages){
+        for(let filename of req.body.deleteImages){
+             await cloudinary.uploader.destroy(filename)
+        }
         campground.updateOne({$pull:{images:{filename:{$in:req.body.deleteImages}}}})
     }
     console.log(campground)

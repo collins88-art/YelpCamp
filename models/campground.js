@@ -2,15 +2,20 @@ const mongoose =require('mongoose');
 const Review=require('./reviews');
 const Schema=mongoose.Schema
 
-const campgroundSchema= new Schema(
-    {
-        title: String,
-        images:[
-            {
+const imageSchema= new Schema(
+          {
                 url:String,
                 filename:String
             }
-        ],
+        );
+
+ imageSchema.virtual('thumbnail').get(function (){
+   return this.url.replace('uploads','uploads./w_300');
+ })       
+const campgroundSchema= new Schema(
+    {
+        title: String,
+        images:[imageSchema],
         price:Number,
         description:String,
         location: String,
