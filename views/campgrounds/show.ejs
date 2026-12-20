@@ -111,6 +111,8 @@
 <script>
     const maptilerKey = '<%= maptilerKey %>';
     const campCoordinates = JSON.parse('<%- JSON.stringify(camp.geometry.coordinates) %>');
+    const campTitle = '<%= camp.title %>';
+    const campLocation = '<%= camp.location %>';
 </script>
 
 <script src="/javascripts/showPageMap.js"></script>
