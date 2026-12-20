@@ -4,5 +4,11 @@ const map = new maptilersdk.Map({
     container: 'map',
     style: maptilersdk.MapStyle.STREETS,
     center: campCoordinates,
-    zoom: 10
+    zoom: 13
 });
+
+const marker = new maptilersdk.Marker({ size: 's' })
+    .setLngLat(campCoordinates);
+
+map.addMarker(marker);
+    
