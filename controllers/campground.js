@@ -24,7 +24,6 @@ module.exports.createCampground=async(req,res)=>{
     //assigning it to the author
     campground.author=req.user._id
     await campground.save();
-    console.log(campground)
     req.flash('success','Successfuly made new campground')
     res.redirect(`/campgrounds/${campground._id}`)
 };
@@ -40,7 +39,7 @@ module.exports.showCampground=async(req,res)=>{
         req.flash('error','Campground not found')
         return res.redirect('/campgrounds')
     }
-    res.render('campgrounds/show',{camp})
+    res.render('campgrounds/show', { camp, maptilerKey: process.env.MAPTILER_KEY })
 }
 //renderEditForm
 module.exports.renderEditForm=async(req,res)=>{
@@ -62,9 +61,8 @@ module.exports.updateCampground=async(req,res)=>{
         for(let filename of req.body.deleteImages){
              await cloudinary.uploader.destroy(filename)
         }
-        campground.updateOne({$pull:{images:{filename:{$in:req.body.deleteImages}}}})
+      await campground.updateOne({$pull:{images:{filename:{$in:req.body.deleteImages}}}})
     }
-    console.log(campground)
     req.flash('success','Updated campground successfuly')
     res.redirect(`/campgrounds/${campground.id}`)
 }

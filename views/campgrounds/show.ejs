@@ -3,6 +3,7 @@
 
 <div class="row">
     <div class="col-4 offset-2">
+        <div id="map" style="width: 400px; height: 300px;"></div>
         <%# Carousel images display %>
          <div id="campgroundCarousel" class="carousel slide" data-bs-ride="carousel">
             <div class="carousel-inner">
@@ -105,3 +106,11 @@
     </div>
     <% } %>
 </div>
+
+
+<script>
+    const maptilerKey = '<%= maptilerKey %>';
+    const campCoordinates = JSON.parse('<%- JSON.stringify(camp.geometry.coordinates) %>');
+</script>
+
+<script src="/javascripts/showPageMap.js"></script>
