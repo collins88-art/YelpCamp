@@ -34,6 +34,13 @@ const seedDB= async()=>{
                ],
             price,
             location:`${cities[randIdx].city},${cities[randIdx].state}`,
+            geometry: {
+                type: 'Point',
+                  coordinates: [
+                      cities[randIdx].longitude,
+                      cities[randIdx].latitude
+                ]
+          },
             description:`${sample(descriptions)}`
         })
         await camp.save();
