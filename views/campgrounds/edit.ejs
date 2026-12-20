@@ -55,15 +55,20 @@
         </div>
 
         <%# DELETE IMAGES %>
-        <div class="mb-3">
-            <% camp.images.forEach((img,i)=>{ %>
-                <img src="<%=img.thunbnail %>" class="img-thumbnail" alt="" >
-             <% }) %>  
-             <div class="form-check-inline">
-                <input type="checkbox" id="image-<%=i%>" name="deleteImages[]" value="<%=img.filename  %>">
-             </div> 
-             <label for="image-<%=i%>">Delete?</label>
-        </div>
+     <div class="mb-3">
+    <label class="form-label">Delete images</label>
+    <div class="row g-2">
+        <% camp.images.forEach((img, i) => { %>
+            <div class="col-6 col-md-4">
+                <img src="<%= img.thumbnail %>" class="img-thumbnail w-100" alt="" style="height: 100px; object-fit: cover;">
+                <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" id="image-<%= i %>" name="deleteImages[]" value="<%= img.filename %>">
+                    <label class="form-check-label" for="image-<%= i %>">Delete?</label>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
         <%# Button %>
         <div class="mb-3">
             <button class="btn btn-info">Update Campground</button>
