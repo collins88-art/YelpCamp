@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/collins88-art/YelpCamp#readme",
   "dependencies": {
+    "@maptiler/client": "^3.4.0",
     "cloudinary": "^1.41.3",
     "connect-flash": "^0.1.1",
     "dotenv": "^18.0.10",
