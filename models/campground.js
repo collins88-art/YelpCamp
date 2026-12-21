@@ -11,7 +11,8 @@ const imageSchema= new Schema(
         );
 
  imageSchema.virtual('thumbnail').get(function (){
-   return this.url.replace('uploads','uploads./w_300');
+   return this.url.replace('upload','upload/w_300');
+   
  })       
 
 const opts = { toJSON: { virtuals: true } };
