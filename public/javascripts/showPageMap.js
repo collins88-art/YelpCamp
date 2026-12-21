@@ -7,8 +7,20 @@ const map = new maptilersdk.Map({
     zoom: 13
 });
 
+// build the popup with textContent, so a title can never run as HTML
+const box = document.createElement('div');
+
+const heading = document.createElement('h6');
+heading.textContent = campTitle;
+
+const text = document.createElement('p');
+text.textContent = campLocation;
+
+box.appendChild(heading);
+box.appendChild(text);
+
 const popup = new maptilersdk.Popup({ offset: 25 })
-    .setHTML(`<h6>${campTitle}</h6><p>${campLocation}</p>`);
+    .setDOMContent(box);
 
 const marker = new maptilersdk.Marker({ size: 's' })
     .setLngLat(campCoordinates)

@@ -20,6 +20,16 @@
     transform: translateY(-1px);
 }
 
+/* green text link */
+.link-camp {
+    color: var(--camp-green);
+    font-weight: 600;
+}
+
+.link-camp:hover {
+    color: var(--camp-green-dark);
+}
+
 /* cards used for forms */
 .form-card {
     border: none;
