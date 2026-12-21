@@ -6,7 +6,7 @@ const {cloudinary}=require('../cloudinary');
 //index page
 module.exports.index=async(req,res)=>{
     const campgrounds= await Campground.find({})
-    res.render('campgrounds/index',{campgrounds})
+    res.render('campgrounds/index',{campgrounds,maptilerKey:process.env.MAPTILER_KEY})
 };
 //renderNewForm
 module.exports.renderNewForm=(req,res)=>{
