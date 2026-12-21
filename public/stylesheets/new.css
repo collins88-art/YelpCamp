@@ -1,0 +1,27 @@
+/* new campground page */
+
+.form-card .form-label {
+    font-weight: 600;
+}
+
+.form-card .form-control,
+.form-card .input-group-text {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+/* "Choose files" button in the brand colours */
+.form-card .form-control::file-selector-button {
+    /* same size as the input's padding, so the button fills the box */
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    margin-top: -0.6rem;
+    margin-bottom: -0.6rem;
+    background: #e3ede7;
+    color: var(--camp-green-dark);
+    font-weight: 600;
+}
+
+.form-card .form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+    background: #d2e2d9;
+}
