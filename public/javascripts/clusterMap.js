@@ -1,3 +1,6 @@
+// the page leaves its data in a JSON block (see campgrounds/index.ejs)
+const { maptilerKey, campgrounds } = JSON.parse(document.getElementById('cluster-map-data').textContent);
+
 maptilersdk.config.apiKey = maptilerKey;
 
 const map = new maptilersdk.Map({

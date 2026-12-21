@@ -42,9 +42,9 @@
     <% } %>
 </div>
 
-<script>
-    const maptilerKey = '<%= maptilerKey %>';
-    const campgrounds = { type: 'FeatureCollection', features: <%- JSON.stringify(campgrounds).replace(/</g, '\\u003c') %> };
-</script>
+<%# Data for clusterMap.js. The browser never runs a JSON block, so the CSP allows it.
+    Replacing < stops a title from closing the script tag %>
+<% const mapData = { maptilerKey, campgrounds: { type: 'FeatureCollection', features: campgrounds } }; %>
+<script type="application/json" id="cluster-map-data"><%- JSON.stringify(mapData).replace(/</g, '\\u003c') %></script>
 
 <script src="/javascripts/clusterMap.js"></script>

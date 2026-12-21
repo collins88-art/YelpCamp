@@ -1,3 +1,6 @@
+// the page leaves its data in a JSON block (see campgrounds/show.ejs)
+const { maptilerKey, campCoordinates, campTitle, campLocation } = JSON.parse(document.getElementById('show-map-data').textContent);
+
 maptilersdk.config.apiKey = maptilerKey;
 
 const map = new maptilersdk.Map({

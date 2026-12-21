@@ -121,13 +121,14 @@
     </div>
 </div>
 
-<%# JSON.stringify makes a safe JavaScript string. Replacing < stops a title from closing the script tag %>
-<% const toScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c'); %>
-<script>
-    const maptilerKey = '<%= maptilerKey %>';
-    const campCoordinates = <%- toScript(camp.geometry.coordinates) %>;
-    const campTitle = <%- toScript(camp.title) %>;
-    const campLocation = <%- toScript(camp.location) %>;
-</script>
+<%# Data for showPageMap.js. The browser never runs a JSON block, so the CSP allows it.
+    Replacing < stops a title from closing the script tag %>
+<% const mapData = {
+    maptilerKey,
+    campCoordinates: camp.geometry.coordinates,
+    campTitle: camp.title,
+    campLocation: camp.location
+}; %>
+<script type="application/json" id="show-map-data"><%- JSON.stringify(mapData).replace(/</g, '\\u003c') %></script>
 
 <script src="/javascripts/showPageMap.js"></script>

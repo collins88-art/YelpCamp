@@ -15,6 +15,7 @@ const LocalStrategy=require('passport-local');
 const ExpressError=require('./utils/ExpressError');
 const catchAsync=require('./utils/catchAsync');        
 const sanitize = require('./utils/sanitizer');   
+const helmet = require('helmet');
 
 const User=require('./models/user');
 const Campground=require('./models/campground');   
@@ -30,6 +31,43 @@ mongoose.connect('mongodb://localhost:27017/yelp-camp')
     .catch(err => console.log('Connection error:', err));
 
 const app= express();
+
+// the guest list: where the browser may load things from
+const scriptSrcUrls = [
+    'https://cdn.jsdelivr.net/',   // Bootstrap
+    'https://cdn.maptiler.com/'    // MapTiler SDK
+];
+const styleSrcUrls = [
+    'https://cdn.jsdelivr.net/',
+    'https://cdn.maptiler.com/'
+];
+const connectSrcUrls = [
+    'https://api.maptiler.com/',   // map tiles, styles, geocoding
+    'https://cdn.maptiler.com/',
+    'https://cdn.jsdelivr.net/'    // Bootstrap's source maps (only DevTools asks for them)
+];
+
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", ...scriptSrcUrls],
+            styleSrc: ["'self'", "'unsafe-inline'", ...styleSrcUrls],
+            connectSrc: ["'self'", ...connectSrcUrls],
+            workerSrc: ["'self'", 'blob:', 'https://cdn.maptiler.com/maptiler-sdk-js/'],   // the map's background worker
+            childSrc: ['blob:'],
+            imgSrc: [
+                "'self'",
+                'blob:',
+                'data:',
+                'https://res.cloudinary.com/ceug1rus/',   // only YOUR Cloudinary photos
+                'https://api.maptiler.com/'
+            ],
+            fontSrc: ["'self'", 'https://cdn.jsdelivr.net/', 'https://cdn.maptiler.com/'],   // MapTiler's own font
+            objectSrc: ["'none'"]
+        }
+    }
+}));
 
 app.engine('ejs',ejsMate)
 app.set('view engine', 'ejs');
