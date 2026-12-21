@@ -14,7 +14,7 @@ const passport=require('passport');
 const LocalStrategy=require('passport-local');
 const ExpressError=require('./utils/ExpressError');
 const catchAsync=require('./utils/catchAsync');        
-const sanitize = require('./utils/sanitize');   
+const sanitize = require('./utils/sanitizer');   
 
 const User=require('./models/user');
 const Campground=require('./models/campground');   
