@@ -48,14 +48,16 @@ app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 //session configuration
-const sessionConfig ={
-    secret:'thiswilbechangelaterdonotcopy',
-    resave:false,
-    saveUninitialized:true,
-    cookie:{
-        httpOnly:true,
-        expires:Date.now() + 1000 *60 *60 *24*7,
-        maxAge:1000 *60 *60 *24*7
+const sessionConfig = {
+    name: 'yc_session',                       // don't advertise "connect.sid"
+    secret: 'thiswilbechangelaterdonotcopy',
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        httpOnly: true,                       // scripts in the browser can't read it
+        sameSite: 'lax',                      // other sites can't use it to act as the visitor
+        // secure: true,                      // turn on once the site runs on HTTPS
+        maxAge: 1000 * 60 * 60 * 24 * 7       // one week from login
     }
 };
 
