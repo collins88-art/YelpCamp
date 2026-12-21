@@ -1,11 +1,35 @@
 <% layout('layouts/boilerplate') %>
-<div class="row">
-    <div class="col-6 offset-3">
-        
-        <div class="alert alert-danger" role="alert">
-        <h4 class="alert-heading"><%=err.name  %></h4>
-        <p><%=err.stack  %></p>
-        </div>
+<%
+    // 4xx = something about the request, so our own message helps. 5xx = our fault, so keep the details private
+    const status = err.statusCode || 500;
+    let heading = 'Something went wrong';
+    let message = 'The problem is on our side. Try again in a moment, or head back to the campgrounds.';
 
+    if (status === 404) {
+        heading = 'Page not found';
+        message = 'This page may have moved, or the link may have a typo.';
+    } else if (status < 500) {
+        heading = 'That didn\'t go through';
+        message = err.message;
+    }
+%>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2 col-xl-6 offset-xl-3">
+        <div class="card shadow form-card">
+            <div class="card-body p-4 p-md-5 text-center">
+                <svg class="error-tent mb-3" viewBox="0 0 64 48" width="96" height="72" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <path d="M32 6 8 42h48L32 6Zm0 18-9 18h18l-9-18ZM29 2l3 4 3-4"/>
+                </svg>
+                <h1 class="h3 mb-2"><%= heading %></h1>
+                <p class="mb-1"><%= message %></p>
+                <p class="text-muted small mb-4">Error <%= status %></p>
+
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+                    <a class="btn btn-camp" href="/campgrounds">See all campgrounds</a>
+                    <a class="link-camp" href="/">Go to the home page</a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

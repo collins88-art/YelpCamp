@@ -33,6 +33,14 @@ const app= express();
 app.engine('ejs',ejsMate)
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+
+// defaults for every page. An early error (e.g. a form that's too big) can reach the error page
+// before the flash middleware below sets the real values, and the navbar would crash without these
+app.locals.currentUser=null;
+app.locals.currentPath='';
+app.locals.success=[];
+app.locals.error=[];
+
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -88,6 +96,7 @@ app.all(/(.*)/,(req,res,next)=>{
 app.use((err,req,res,next)=>{
     const {statusCode=500}=err
     if(!err.message) err.message='Something went wrong'
+    if(statusCode >= 500) console.error(err) // visitors don't see the details, so print them here
     res.status(statusCode).render('error',{err});
 });
 app.listen(3000, () => {
