@@ -27,7 +27,7 @@
    
 <script>
     const maptilerKey = '<%= maptilerKey %>';
+    const campgrounds = { type: 'FeatureCollection', features: <%- JSON.stringify(campgrounds).replace(/</g, '\\u003c') %> };
 </script>
-
 
 <script src="/javascripts/clusterMap.js"></script>
