@@ -1,4 +1,4 @@
-/* new campground page */
+/* new campground page (the preview card itself is styled in campgrounds.css) */
 
 .form-card .form-label {
     font-weight: 600;
@@ -24,4 +24,22 @@
 
 .form-card .form-control:hover:not(:disabled):not([readonly])::file-selector-button {
     background: #d2e2d9;
+}
+
+/* text that stands in until the person types something */
+.preview-empty {
+    color: #6c757d;
+}
+
+#preview-title,
+#preview-location {
+    overflow-wrap: anywhere;
+}
+
+/* laptop: the preview stays on screen while you scroll the form. 5rem clears the sticky navbar */
+@media (min-width: 992px) {
+    .preview {
+        position: sticky;
+        top: 5rem;
+    }
 }

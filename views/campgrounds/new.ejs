@@ -1,10 +1,12 @@
 <% layout('layouts/boilerplate') %>
+<link rel="stylesheet" href="/stylesheets/campgrounds.css">
 <link rel="stylesheet" href="/stylesheets/new.css">
 
 <%- include('../partials/backLink', { href: '/campgrounds', text: 'Back to all campgrounds' }) %>
 
-<div class="row">
-    <div class="col-md-8 offset-md-2 col-xl-6 offset-xl-3">
+<%# phones: one column. Large screens (lg): form on the left, preview on the right %>
+<div class="row g-4 g-xl-5">
+    <div class="col-lg-7">
         <div class="card shadow form-card">
             <div class="card-body p-4">
                 <h1 class="h3 mb-1">New campground</h1>
@@ -54,4 +56,26 @@
             </div>
         </div>
     </div>
+
+    <%# filled in by campPreview.js as you type %>
+    <div class="col-lg-5">
+        <section class="preview" aria-labelledby="preview-heading">
+            <h2 class="h5 mb-1" id="preview-heading">Preview</h2>
+            <p class="text-muted mb-3">How campers will see it in the list.</p>
+
+            <div class="card shadow-sm camp-card">
+                <img id="preview-photo" class="camp-card-photo" alt="Your first photo" hidden>
+                <%- include('../partials/noPhoto') %>
+
+                <div class="card-body">
+                    <h3 class="h5 mb-1" id="preview-title">Your campground</h3>
+                    <p class="text-muted small mb-2" id="preview-location">Location</p>
+                    <p class="camp-card-text" id="preview-description">Your description goes here.</p>
+                    <p class="mb-0"><strong id="preview-price">$0</strong> per night</p>
+                </div>
+            </div>
+        </section>
+    </div>
 </div>
+
+<script src="/javascripts/campPreview.js"></script>
