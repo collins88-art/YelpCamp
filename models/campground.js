@@ -13,6 +13,9 @@ const imageSchema= new Schema(
  imageSchema.virtual('thumbnail').get(function (){
    return this.url.replace('uploads','uploads./w_300');
  })       
+
+const opts = { toJSON: { virtuals: true } };
+
 const campgroundSchema= new Schema(
     {
         title: String,
@@ -41,8 +44,18 @@ const campgroundSchema= new Schema(
                 ref:'Review'
             }
         ]
-    }
+    },
+    opts
 )
+
+campgroundSchema.virtual('properties').get(function () {
+    return {
+        id: this.id,
+        title: this.title,
+        description: this.description.substring(0, 40) + '...'
+    };
+});
+
 //Middleware to delete all campground related reviews
 campgroundSchema.post('findOneAndDelete',async (doc)=>{
     if(doc){

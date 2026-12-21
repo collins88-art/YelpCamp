@@ -79,3 +79,33 @@ map.on('load', () => {
     map.on('mouseenter', 'clusters', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'clusters', () => { map.getCanvas().style.cursor = ''; });
 });
+
+// single campground: popup with a link to its page
+map.on('click', 'unclustered-point', (e) => {
+    const { id, title, description } = e.features[0].properties;
+    const coordinates = e.features[0].geometry.coordinates.slice();
+
+    // one box to hold everything
+    const box = document.createElement('div');
+
+    const link = document.createElement('a');
+    link.href = `/campgrounds/${id}`;
+    link.textContent = title;
+
+    const heading = document.createElement('strong');
+    heading.appendChild(link);
+
+    const text = document.createElement('p');
+    text.textContent = description;
+
+    box.appendChild(heading);
+    box.appendChild(text);
+
+    new maptilersdk.Popup()
+        .setLngLat(coordinates)
+        .setDOMContent(box)
+        .addTo(map);
+});
+
+map.on('mouseenter', 'unclustered-point', () => { map.getCanvas().style.cursor = 'pointer'; });
+map.on('mouseleave', 'unclustered-point', () => { map.getCanvas().style.cursor = ''; }); 
