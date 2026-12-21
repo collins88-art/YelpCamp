@@ -1,25 +1,29 @@
-    <nav class="navbar sticky-top navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">YelpCamp</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+<%# currentPath is set in app.js. We strip a trailing slash so /campgrounds/ matches too %>
+<% const path = currentPath.replace(/\/+$/, '') || '/'; %>
+<%# prints the extra attributes for a link: only the current page gets aria-current %>
+<% const linkAttrs = (href) => path === href ? 'class="nav-link active" aria-current="page"' : 'class="nav-link"'; %>
+
+<nav class="navbar sticky-top navbar-expand-lg navbar-dark site-navbar" aria-label="Main">
+    <div class="container">
+        <a class="navbar-brand" href="/">YelpCamp</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav">
-                    <a class="nav-link"  href="/">Home</a>
-                    <a class="nav-link" href="/campgrounds">All Campgrounds</a>
-                    <a class="nav-link" href="/campgrounds/new">New Campground</a>    
-                </div>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <div class="navbar-nav">
+                <a <%- linkAttrs('/') %> href="/">Home</a>
+                <a <%- linkAttrs('/campgrounds') %> href="/campgrounds">All Campgrounds</a>
+                <a <%- linkAttrs('/campgrounds/new') %> href="/campgrounds/new">New Campground</a>
+            </div>
 
-                <div class="navbar-nav ms-auto">
-                    <% if (!currentUser) {%>
-                    <a class="nav-link"  href="/register">Register</a>
-                    <a class="nav-link" href="/login">Login</a>
-                    <% } else{ %>
-                    <a class="nav-link " href="/logout">Logout</a>   
-                    <% } %> 
-                </div>
-
+            <div class="navbar-nav ms-auto">
+                <% if (!currentUser) { %>
+                    <a <%- linkAttrs('/register') %> href="/register">Register</a>
+                    <a <%- linkAttrs('/login') %> href="/login">Login</a>
+                <% } else { %>
+                    <a class="nav-link" href="/logout">Logout</a>
+                <% } %>
             </div>
         </div>
+    </div>
 </nav>

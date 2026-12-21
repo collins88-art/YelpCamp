@@ -1,0 +1,134 @@
+/* brand colours for the whole site */
+:root {
+    --camp-green: #2f6b4f;
+    --camp-green-dark: #234f3b;
+}
+
+/* green brand button */
+.btn-camp {
+    background: var(--camp-green);
+    color: white;
+    font-weight: 600;
+    border: none;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-camp:hover,
+.btn-camp:focus {
+    background: var(--camp-green-dark);
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* cards used for forms */
+.form-card {
+    border: none;
+    border-radius: 16px;
+}
+
+.form-card .form-control:focus,
+.form-card .form-check-input:focus {
+    border-color: var(--camp-green);
+    box-shadow: 0 0 0 0.2rem rgba(47, 107, 79, 0.2);
+}
+
+.form-card .form-check-input:checked {
+    background-color: #c0392b;
+    border-color: #c0392b;
+}
+
+/* image picker on the edit page */
+.image-choice {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.image-choice img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.2s;
+}
+
+.image-choice .form-check {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    padding: 2px 8px 2px 28px;
+    font-size: 0.85rem;
+}
+
+/* fade the photo when it's ticked for deletion */
+.image-choice:has(input:checked) img {
+    opacity: 0.4;
+}
+
+/* space between the page content and the footer */
+main {
+    padding-bottom: 3rem;
+}
+
+/* navbar and footer */
+.site-navbar,
+.site-footer {
+    background: var(--camp-green-dark);
+}
+
+.site-footer {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.site-navbar .navbar-brand {
+    font-weight: 700;
+}
+
+/* .navbar-nav is in the selector so it's specific enough to beat Bootstrap's colour */
+.site-navbar .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 600;
+}
+
+.site-navbar .navbar-nav .nav-link:hover,
+.site-navbar .navbar-nav .nav-link.active {
+    color: white;
+}
+
+/* clear outline for people moving around with the Tab key */
+.site-navbar a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* phone menu: links are stacked, so mark the current one with a bar on the left */
+.site-navbar .navbar-nav .nav-link {
+    padding-left: 0.75rem;
+    border-left: 3px solid transparent;
+}
+
+.site-navbar .navbar-nav .nav-link.active {
+    border-left-color: white;
+}
+
+/* laptop: links sit side by side, so underline the current one like the home page.
+   992px is where Bootstrap's navbar-expand-lg opens the menu */
+@media (min-width: 992px) {
+    .site-navbar .navbar-nav .nav-link {
+        padding: 0.25rem 0;
+        margin-left: 1.25rem;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+    }
+
+    .site-navbar .navbar-nav .nav-link:hover {
+        border-bottom-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .site-navbar .navbar-nav .nav-link.active {
+        border-bottom-color: white;
+    }
+}
