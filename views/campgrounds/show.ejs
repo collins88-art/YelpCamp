@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/stylesheets/star.css">
 <link rel="stylesheet" href="/stylesheets/show.css">
 
-<p><a class="link-camp" href="/campgrounds">Back to all campgrounds</a></p>
+<%- include('../partials/backLink', { href: '/campgrounds', text: 'Back to all campgrounds' }) %>
 
 <%# phones: one column. Large screens (lg): 7 + 5 of Bootstrap's 12 columns %>
 <div class="row g-4">

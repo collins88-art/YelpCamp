@@ -30,6 +30,44 @@
     color: var(--camp-green-dark);
 }
 
+/* "back" link at the top of a page: a round arrow button with text beside it */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    border-radius: 999px;
+    color: var(--camp-green-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: #e3ede7;
+    transition: background 0.2s, color 0.2s;
+}
+
+.back-link:hover {
+    color: var(--camp-green-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.back-link:hover .back-link-icon {
+    background: var(--camp-green);
+    color: white;
+}
+
+.back-link:focus-visible {
+    outline: 3px solid var(--camp-green);
+    outline-offset: 3px;
+}
+
 /* cards used for forms */
 .form-card {
     border: none;
