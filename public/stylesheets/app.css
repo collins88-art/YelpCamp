@@ -132,3 +132,26 @@ main {
         border-bottom-color: white;
     }
 }
+
+/* stands in for a photo when a campground has none */
+.no-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #e3ede7;
+    color: var(--camp-green-dark);
+}
+
+/* people who asked their device for less motion get buttons that stay still */
+@media (prefers-reduced-motion: reduce) {
+    .btn-camp {
+        transition: none;
+    }
+
+    .btn-camp:hover,
+    .btn-camp:focus {
+        transform: none;
+    }
+}

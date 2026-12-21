@@ -1,30 +1,47 @@
 <% layout('layouts/boilerplate') %>
+<link rel="stylesheet" href="/stylesheets/campgrounds.css">
 
-   <%# The frame: the map is drawn inside this. It MUST have a height, or it's invisible %>
-    <div id="cluster-map" style="width: 100%; height: 500px;" class="mb-3"></div> 
-    <h1>ALL CAMPGROUNDS</h1>
-    <a href="campgrounds/new%>">Add New Campground</a> 
-    <% for(let campground of campgrounds){ %>
-      <div class="card mb-3">
-        <div class="row">
-            <div class="col-md-4">
-                <img src="<%=campground.images[0].url %>" class="img-fluid" alt="">
-            </div>
-             <div class="col-md-8">
-                <div class="card-body">
-                    <h5 class="card-title"><%=campground.title %></h5>
-                    <p class="card-text"><%=campground.description %></p> 
-                    <p class="card-text">
-                        <small class="text-muted"><%=campground.location %></small>
-                    </p>
-                    <a class="btn btn-primary" href="/campgrounds/<%=campground._id%>">View <%=campground.title%></a> 
+<%# The map is drawn inside this. Its height comes from campgrounds.css: without one it's invisible %>
+<div id="cluster-map" class="mb-4" role="region" aria-label="Map of all campgrounds"></div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">All campgrounds</h1>
+        <p class="text-muted mb-0"><%= campgrounds.length %> <%= campgrounds.length === 1 ? 'place' : 'places' %> to camp</p>
+    </div>
+    <a class="btn btn-camp" href="/campgrounds/new">Add new campground</a>
+</div>
+
+<% if (!campgrounds.length) { %>
+    <p>There are no campgrounds yet. Add the first one to put it on the map.</p>
+<% } %>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% for (let campground of campgrounds) { %>
+        <div class="col">
+            <div class="card shadow-sm h-100 camp-card">
+                <% if (campground.images.length) { %>
+                    <%# ask Cloudinary for a small cropped copy. lazy = download it only when it's nearly on screen %>
+                    <img src="<%= campground.images[0].url.replace('/upload/', '/upload/c_fill,w_600,h_400/') %>"
+                         class="camp-card-photo" alt="Photo of <%= campground.title %>" width="600" height="400" loading="lazy">
+                <% } else { %>
+                    <%- include('../partials/noPhoto') %>
+                <% } %>
+
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5 mb-1">
+                        <%# stretched-link makes the whole card clickable %>
+                        <a class="stretched-link camp-card-link" href="/campgrounds/<%= campground._id %>"><%= campground.title %></a>
+                    </h2>
+                    <p class="text-muted small mb-2"><%= campground.location %></p>
+                    <p class="camp-card-text"><%= campground.description %></p>
+                    <p class="mt-auto mb-0"><strong>$<%= Number.isInteger(campground.price) ? campground.price : campground.price.toFixed(2) %></strong> per night</p>
                 </div>
-             </div>
+            </div>
         </div>
-      </div>
-        <% } %>
+    <% } %>
+</div>
 
-   
 <script>
     const maptilerKey = '<%= maptilerKey %>';
     const campgrounds = { type: 'FeatureCollection', features: <%- JSON.stringify(campgrounds).replace(/</g, '\\u003c') %> };
