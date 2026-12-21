@@ -1,6 +1,6 @@
 body {
     height: 100vh;
-    /* dark layer on top of the photo, so white text is readable */
+    /* dark layer over the photo so the white text stays readable */
     background:
         linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
         url('https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/fwqkurpaqcv9k1cnxoml.jpg');
@@ -31,6 +31,27 @@ body {
     border-bottom-color: white;
 }
 
+/* button lifts a little on hover so it feels clickable */
 .btn-light {
     text-shadow: none;
+    transition: transform 0.2s;
+}
+
+.btn-light:hover {
+    transform: translateY(-3px);
+}
+
+/* text slides up gently when the page opens */
+main {
+    animation: fadeUp 0.8s ease-out;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* skip the animation for people who asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+    main { animation: none; }
 }

@@ -13,9 +13,11 @@ const flash =require('connect-flash');
 const passport=require('passport');
 const LocalStrategy=require('passport-local');
 const ExpressError=require('./utils/ExpressError');
+const catchAsync=require('./utils/catchAsync');        
 
 
 const User=require('./models/user');
+const Campground=require('./models/campground');      
 
 const campgroundRoutes=require('./routes/campground');
 const reviewRoutes=require('./routes/review')
@@ -71,9 +73,11 @@ app.use('/campgrounds',campgroundRoutes);
 app.use('/campgrounds/:id/reviews',reviewRoutes)
 
 
-app.get('/', (req, res) => {
-    res.render('home');
-});
+// NEW: count the campgrounds and send the number to the home page
+app.get('/', catchAsync(async (req, res) => {
+    const count = await Campground.countDocuments();
+    res.render('home', { count });
+}));
 
 
 app.all(/(.*)/,(req,res,next)=>{
