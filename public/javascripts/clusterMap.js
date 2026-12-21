@@ -1,16 +1,13 @@
-
 maptilersdk.config.apiKey = maptilerKey;
 
 const map = new maptilersdk.Map({
     container: 'cluster-map',
     style: maptilersdk.MapStyle.STREETS,
-    center: [0, 20],
-    zoom: 3 // whole world
+    center: [-98, 39], // only used for a moment, before fitBounds
+    zoom: 3
 });
 
-// can't add anything until the map has loaded
 map.on('load', () => {
-    // test data for now, swap for campgrounds later
     map.addSource('campgrounds', {
         type: 'geojson',
         data: campgrounds,
@@ -19,30 +16,28 @@ map.on('load', () => {
         clusterRadius: 50
     });
 
-    // group circles: bigger and a different colour at 100 and 750
+    // frame the map so every campground fits
+    if (campgrounds.features.length > 0) {
+        const bounds = new maptilersdk.LngLatBounds();
+        for (const camp of campgrounds.features) {
+            bounds.extend(camp.geometry.coordinates);
+        }
+        map.fitBounds(bounds, { padding: 50 });
+    }
+
+    // group circles: darker and bigger as groups grow
     map.addLayer({
         id: 'clusters',
         type: 'circle',
         source: 'campgrounds',
         filter: ['has', 'point_count'],
         paint: {
-            'circle-color': ['step', ['get', 'point_count'], 
-            '#a6d8f0', 
-            10, 
-            '#3b8fd1',
-             30, 
-             '#0b3c7a'],
-            'circle-radius': ['step', ['get', 'point_count'], 
-            15, 
-            10, 
-            20, 
-            30, 
-            25
-        ]
+            'circle-color': ['step', ['get', 'point_count'], '#a6d8f0', 10, '#3b8fd1', 30, '#0b3c7a'],
+            'circle-radius': ['step', ['get', 'point_count'], 15, 10, 22, 30, 30]
         }
     });
 
-    // number on top of each group
+    // number on each group
     map.addLayer({
         id: 'cluster-count',
         type: 'symbol',
@@ -54,7 +49,7 @@ map.on('load', () => {
         }
     });
 
-    // single points (not in a group)
+    // single campgrounds
     map.addLayer({
         id: 'unclustered-point',
         type: 'circle',
@@ -62,7 +57,7 @@ map.on('load', () => {
         filter: ['!', ['has', 'point_count']],
         paint: {
             'circle-color': '#11b4da',
-            'circle-radius': 4,
+            'circle-radius': 5,
             'circle-stroke-width': 1,
             'circle-stroke-color': '#fff'
         }
@@ -76,36 +71,35 @@ map.on('load', () => {
         map.easeTo({ center: features[0].geometry.coordinates, zoom });
     });
 
+    // click a single campground: name (as a link) + short description
+    map.on('click', 'unclustered-point', (e) => {
+        const { id, title, description } = e.features[0].properties;
+        const coordinates = e.features[0].geometry.coordinates.slice();
+
+        const box = document.createElement('div');
+
+        const link = document.createElement('a');
+        link.href = `/campgrounds/${id}`;
+        link.textContent = title;
+
+        const heading = document.createElement('strong');
+        heading.appendChild(link);
+
+        const text = document.createElement('p');
+        text.textContent = description;
+
+        box.appendChild(heading);
+        box.appendChild(text);
+
+        new maptilersdk.Popup()
+            .setLngLat(coordinates)
+            .setDOMContent(box)
+            .addTo(map);
+    });
+
+    // hand cursor over anything clickable
     map.on('mouseenter', 'clusters', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'clusters', () => { map.getCanvas().style.cursor = ''; });
+    map.on('mouseenter', 'unclustered-point', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'unclustered-point', () => { map.getCanvas().style.cursor = ''; });
 });
-
-// single campground: popup with a link to its page
-map.on('click', 'unclustered-point', (e) => {
-    const { id, title, description } = e.features[0].properties;
-    const coordinates = e.features[0].geometry.coordinates.slice();
-
-    // one box to hold everything
-    const box = document.createElement('div');
-
-    const link = document.createElement('a');
-    link.href = `/campgrounds/${id}`;
-    link.textContent = title;
-
-    const heading = document.createElement('strong');
-    heading.appendChild(link);
-
-    const text = document.createElement('p');
-    text.textContent = description;
-
-    box.appendChild(heading);
-    box.appendChild(text);
-
-    new maptilersdk.Popup()
-        .setLngLat(coordinates)
-        .setDOMContent(box)
-        .addTo(map);
-});
-
-map.on('mouseenter', 'unclustered-point', () => { map.getCanvas().style.cursor = 'pointer'; });
-map.on('mouseleave', 'unclustered-point', () => { map.getCanvas().style.cursor = ''; }); 
