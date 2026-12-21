@@ -1,24 +1,47 @@
 <% layout('layouts/boilerplate') %>
+<link rel="stylesheet" href="/stylesheets/auth.css">
+
 <div class="row">
-    <div class="col-6 offset-3">
+    <div class="col-md-6 offset-md-3 col-xl-4 offset-xl-4">
+        <div class="card shadow auth-card">
 
-        <h2>Login</h2>
-        <form action="/login" class="validated-form" novalidate  method="POST">
-
-                <div class="mb-3">
-                    <label class="form-label" for="username">Username</label>
-                    <input class="form-control" type="text" name="username" id="username" placeholder="Username" required>
-                    <div class="valid-feedback">Looks good</div>
+            <div class="auth-hero">
+                <img src="https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/ot3adqy1hetaloeq1j0h.jpg" alt="">
+                <div class="auth-hero-text">
+                    <h4>Welcome back</h4>
+                    <p>Log in to keep exploring</p>
                 </div>
+            </div>
 
-                <%# Pssword%>
-                <div class="mb-3">
-                    <label class="form-label" for="password">Password</label>
-                    <input class="form-control" type="password" name="password" id="password" placeholder="password" required>
-                    <div class="valid-feedback">Looks good</div>
-                </div>
-            
-                <button class="btn btn-success">Login</button>
-        </form>
+            <div class="card-body p-4">
+                <form action="/login" method="POST" class="validated-form" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" type="text" id="username" name="username"
+                               autocomplete="username" autofocus required>
+                        <div class="invalid-feedback">Please enter your username</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-group has-validation">
+                            <input class="form-control" type="password" id="password" name="password"
+                                   autocomplete="current-password" required>
+                            <button class="btn btn-outline-secondary toggle-password" type="button"
+                                    data-target="password" aria-pressed="false">Show</button>
+                            <div class="invalid-feedback">Please enter your password</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-camp w-100">Login</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    No account yet? <a href="/register">Register</a>
+                </p>
+            </div>
+        </div>
     </div>
 </div>
+
+<script src="/javascripts/togglePassword.js"></script>
