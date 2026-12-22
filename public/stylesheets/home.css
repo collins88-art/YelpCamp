@@ -3,7 +3,7 @@ body {
     /* dark layer over the photo so the white text stays readable */
     background:
         linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-        url('https://res.cloudinary.com/ceug1rus/image/upload/v1796502485/YelpCamp/fwqkurpaqcv9k1cnxoml.jpg');
+        url('/images/home-bg.jpg');
     background-size: cover;
     background-position: center;
     text-shadow: 0 0.05rem 0.1rem rgba(0, 0, 0, 0.5);
