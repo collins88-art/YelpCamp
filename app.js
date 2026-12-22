@@ -16,6 +16,8 @@ const ExpressError=require('./utils/ExpressError');
 const catchAsync=require('./utils/catchAsync');        
 const sanitize = require('./utils/sanitizer');   
 const helmet = require('helmet');
+const { MongoStore } = require('connect-mongo');
+
 
 const User=require('./models/user');
 const Campground=require('./models/campground');   
@@ -27,7 +29,8 @@ const UsersRoutes=require('./routes/user');
 
 mongoose.set('sanitizeFilter',true);
 
-const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp'
+//const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp'
+const dbUrl='mongodb://localhost:27017/yelp-camp'
 mongoose.connect(dbUrl)
     .then(() => console.log('Database connected'))
     .catch(err => console.log('Connection error:', err));
@@ -88,18 +91,30 @@ app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 //session configuration
+const secret = process.env.SESSION_SECRET || 'dev-only-secret-change-me';
+
+// keep sessions in MongoDB so logins survive app restarts
+const store = MongoStore.create({
+    mongoUrl: dbUrl,
+    touchAfter: 24 * 60 * 60    // re-save an unchanged session at most once a day (seconds)
+});
+
+store.on('error', (err) => console.log('Session store error:', err));
+
 const sessionConfig = {
-    name: 'yc_session',                       // don't advertise "connect.sid"
-    secret: 'thiswilbechangelaterdonotcopy',
+    store,
+    name: 'yc_session',
+    secret,
     resave: false,
     saveUninitialized: true,
     cookie: {
-        httpOnly: true,                       // scripts in the browser can't read it
-        sameSite: 'lax',                      // other sites can't use it to act as the visitor
-        // secure: true,                      // turn on once the site runs on HTTPS
-        maxAge: 1000 * 60 * 60 * 24 * 7       // one week from login
+        httpOnly: true,
+        sameSite: 'lax',  // other sites can't use it to act as the visitor
+        // secure: true,          // turn on once the site runs on HTTPS
+        maxAge: 1000 * 60 * 60 * 24 * 7
     }
 };
+
 
 app.use(session(sessionConfig));
 app.use(flash());
