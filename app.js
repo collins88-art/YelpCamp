@@ -25,8 +25,10 @@ const campgroundRoutes=require('./routes/campground');
 const reviewRoutes=require('./routes/review')
 const UsersRoutes=require('./routes/user');
 
-mongoose.set('sanitizeFilter',true)
-mongoose.connect('mongodb://localhost:27017/yelp-camp')
+mongoose.set('sanitizeFilter',true);
+
+const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp'
+mongoose.connect(dbUrl)
     .then(() => console.log('Database connected'))
     .catch(err => console.log('Connection error:', err));
 
