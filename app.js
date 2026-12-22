@@ -29,8 +29,8 @@ const UsersRoutes=require('./routes/user');
 
 mongoose.set('sanitizeFilter',true);
 
-//const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp'
-const dbUrl='mongodb://localhost:27017/yelp-camp'
+const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp';
+//const dbUrl='mongodb://localhost:27017/yelp-camp'
 mongoose.connect(dbUrl)
     .then(() => console.log('Database connected'))
     .catch(err => console.log('Connection error:', err));
@@ -110,12 +110,12 @@ const sessionConfig = {
     cookie: {
         httpOnly: true,
         sameSite: 'lax',  // other sites can't use it to act as the visitor
-        // secure: true,          // turn on once the site runs on HTTPS
+        secure: process.env.NODE_ENV === 'production',   // HTTPS only on the live site,        
         maxAge: 1000 * 60 * 60 * 24 * 7
     }
 };
 
-
+app.set('trust proxy', 1);   // Render sits in front of the app and handles HTTPS
 app.use(session(sessionConfig));
 app.use(flash());
 
@@ -158,6 +158,8 @@ app.use((err,req,res,next)=>{
     if(statusCode >= 500) console.error(err) // visitors don't see the details, so print them here
     res.status(statusCode).render('error',{err});
 });
-app.listen(3000, () => {
-    console.log('Server is running on port 3000');
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
 });
