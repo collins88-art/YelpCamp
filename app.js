@@ -29,8 +29,8 @@ const UsersRoutes=require('./routes/user');
 
 mongoose.set('sanitizeFilter',true);
 
-const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp';
-//const dbUrl='mongodb://localhost:27017/yelp-camp'
+//const dbUrl=process.env.DB_URL ||'mongodb://localhost:27017/yelp-camp';
+const dbUrl='mongodb://localhost:27017/yelp-camp'
 mongoose.connect(dbUrl)
     .then(() => console.log('Database connected'))
     .catch(err => console.log('Connection error:', err));
@@ -110,12 +110,12 @@ const sessionConfig = {
     cookie: {
         httpOnly: true,
         sameSite: 'lax',  // other sites can't use it to act as the visitor
-        secure: process.env.NODE_ENV === 'production',   // HTTPS only on the live site,        
+       // secure: process.env.NODE_ENV === 'production',   // HTTPS only on the live site,        
         maxAge: 1000 * 60 * 60 * 24 * 7
     }
 };
 
-app.set('trust proxy', 1);   // Render sits in front of the app and handles HTTPS
+//app.set('trust proxy', 1);   // Render sits in front of the app and handles HTTPS
 app.use(session(sessionConfig));
 app.use(flash());
 

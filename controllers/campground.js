@@ -4,9 +4,34 @@ maptilerClient.config.apiKey = process.env.MAPTILER_KEY
 const {cloudinary}=require('../cloudinary');
 //controllers
 //index page
+
+const PER_PAGE=20
 module.exports.index=async(req,res)=>{
+    //read and cleaning the page number from req.query.page
+    let page =parseInt(req.query.page,10)
+    if(!Number.isInteger(page) || page < 1) page=1
+    //count and workout pages
+    const  total=  await Campground.countDocuments();
+    const totalPages = Math.max(1,Math.ceil(total / PER_PAGE))
+    //controlling outbound pages
+    if(page > totalPages)page=totalPages
+    // counting how many campgrounds to skip a page to next page
+    const skip =(page -1) * PER_PAGE
+    // sorting the newest campgrounds  first on a page . the list for a page
     const campgrounds= await Campground.find({})
-    res.render('campgrounds/index',{campgrounds,maptilerKey:process.env.MAPTILER_KEY})
+                            .sort({_id:-1}).
+                            skip(skip)
+                            .limit(PER_PAGE)
+    //  The full campgrounds for the map
+    const mapCampgrounds= await Campground.find({}).select('geometry title description');
+    res.render('campgrounds/index',
+        {campgrounds,
+        mapCampgrounds,
+        page,
+        totalPages,
+        total,
+        maptilerKey:process.env.MAPTILER_KEY
+    })
 };
 //renderNewForm
 module.exports.renderNewForm=(req,res)=>{
