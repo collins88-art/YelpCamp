@@ -2,7 +2,7 @@
 
 A full-stack campground review web application where users can browse campgrounds on a map, add their own with photos, and leave star-rated reviews.
 
-**Live site:** [your-app-name.onrender.com](https://yelpcamp-6pbv.onrender.com/)
+**Live site:** [your-app-name.onrender.com](https://yelpcamp-6pbv.onrender.com)
 *(Hosted on Render's free plan, so the first visit after a quiet spell can take about a minute to wake up.)*
 
 Built while following Colt Steele's *The Web Developer Bootcamp*, and extended beyond the course as I learn backend development with Node.js, Express and MongoDB.
