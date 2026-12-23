@@ -1,36 +1,86 @@
 const Campground=require('../models/campground');
+const mongoose= require('mongoose')
 const maptilerClient = require('@maptiler/client')
 maptilerClient.config.apiKey = process.env.MAPTILER_KEY
 const {cloudinary}=require('../cloudinary');
 //controllers
 //index page
 
+// Our functions to protect user input
+const escapeRegex=(text)=> text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// Reading and  Validating the search text 
+const readText= (value) => (typeof value === 'string'? value.trim().slice(0,50):'')
+// Reading and validating price
+const readPrice=(value)=>{
+    if(typeof value !== 'string' || value.trim()==='') return null
+    const number=Number(value)
+    return Number.isFinite(number) && number >0 ? number: null
+}
+
 const PER_PAGE=20
 module.exports.index=async(req,res)=>{
+    // let's read and clean what the vistors search for
+    const q= readText(req.query.q)
+    let minPrice=readPrice(req.query.minPrice)
+    let maxPrice=readPrice(req.query.maxPrice)
+    // checking if minPrice > maxPrice  then we swapped them
+    if(minPrice!==null && maxPrice !== null && minPrice > maxPrice){
+        [minPrice,maxPrice]=[maxPrice,minPrice]
+    }
+
+    // turning search  queries or items into mongo conditions
+    const filter ={}
+    if(q){
+        const pattern = new RegExp(escapeRegex(q),'i');
+        filter.$or=[{title:pattern},{location:pattern}]
+    }
+    if(minPrice !== null || maxPrice !== null){
+        const price={}
+        if(minPrice !==null)price.$gte=minPrice
+        if(maxPrice !==null)price.$lte=maxPrice
+        //our own checked numbers, so tell sanitizeFilter to let these operators through 
+        filter.price=mongoose.trusted(price);
+    }
     //read and cleaning the page number from req.query.page
     let page =parseInt(req.query.page,10)
     if(!Number.isInteger(page) || page < 1) page=1
     //count and workout pages
-    const  total=  await Campground.countDocuments();
+    //counting the total campground that only matches
+    const  total=  await Campground.countDocuments(filter);
     const totalPages = Math.max(1,Math.ceil(total / PER_PAGE))
     //controlling outbound pages
     if(page > totalPages)page=totalPages
     // counting how many campgrounds to skip a page to next page
     const skip =(page -1) * PER_PAGE
     // sorting the newest campgrounds  first on a page . the list for a page
-    const campgrounds= await Campground.find({})
+    const campgrounds= await Campground.find(filter) // one page for the matching campgrounds
                             .sort({_id:-1}).
                             skip(skip)
                             .limit(PER_PAGE)
-    //  The full campgrounds for the map
-    const mapCampgrounds= await Campground.find({}).select('geometry title description');
+    //  The full campgrounds for the map. Now showing only the matching campgrounds on the map
+    const mapCampgrounds= await Campground.find(filter).select('geometry title description');
+      // NEW: page links that keep the search, e.g. /campgrounds?q=texas&page=2
+    const searchParams = new URLSearchParams();
+    if (q) searchParams.set('q', q);
+    if (minPrice !== null) searchParams.set('minPrice', minPrice);
+    if (maxPrice !== null) searchParams.set('maxPrice', maxPrice);
+
+    const pageUrl = (n) => {
+            const params = new URLSearchParams(searchParams);
+            params.set('page', n);
+            return `/campgrounds?${params}`;
+    };
     res.render('campgrounds/index',
-        {campgrounds,
+        {
+        campgrounds,
         mapCampgrounds,
         page,
         totalPages,
         total,
-        maptilerKey:process.env.MAPTILER_KEY
+        pageUrl,
+        search: { q, minPrice, maxPrice },
+        isSearching: Boolean(q || minPrice !== null || maxPrice !== null),
+        maptilerKey: process.env.MAPTILER_KEY
     })
 };
 //renderNewForm

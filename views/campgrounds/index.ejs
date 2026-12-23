@@ -7,12 +7,38 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-1">All campgrounds</h1>
-        <p class="text-muted mb-0"><%=total %> <%=total === 1 ? 'place' : 'places' %> to camp</p>
+        <p class="text-muted mb-0">
+          <%= total %> <%= total === 1 ? 'place' : 'places' %> <%= isSearching ? 'match your search' : 'to camp' %>
+       </p>
     </div>
     <a class="btn btn-camp" href="/campgrounds/new">Add new campground</a>
 </div>
 
-<% if (!campgrounds.length) { %>
+<%# search form: GET, so the search appears in the address and can be shared %>
+<form action="/campgrounds" method="GET" class="row g-2 align-items-end mb-4" role="search">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="q">Place or name</label>
+        <input class="form-control" type="search" id="q" name="q"
+               value="<%= search.q %>" maxlength="50" placeholder="e.g. Texas or Misty Creek">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="minPrice">Min $</label>
+        <input class="form-control" type="number" id="minPrice" name="minPrice"
+               value="<%= search.minPrice ?? '' %>" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="maxPrice">Max $</label>
+        <input class="form-control" type="number" id="maxPrice" name="maxPrice"
+               value="<%= search.maxPrice ?? '' %>" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+        <button class="btn btn-camp">Search</button>
+    </div>
+</form>
+
+<% if (!campgrounds.length && isSearching) { %>
+    <p>No campgrounds match your search. <a href="/campgrounds">Clear the search</a> to see them all.</p>
+<% } else if (!campgrounds.length) { %>
     <p>There are no campgrounds yet. Add the first one to put it on the map.</p>
 <% } %>
 
@@ -48,7 +74,7 @@
         <ul class="pagination justify-content-center">
             <% if(page > 1){ %>
                 <li class="page-item">
-                    <a class="page-link" href="/campgrounds?page=<%=page-1  %>">Previous</a>
+                    <a class="page-link" href="<%= pageUrl(page - 1) %>">Previous</a>
                 </li>
             <% } else { %>
                 <li class="page-item disabled">
@@ -62,7 +88,7 @@
             <%# showing next page if the pages are less than the total pages %>
             <% if(page < totalPages){ %>
                 <li class="page-item">
-                    <a  class="page-link" href="/campgrounds?page=<%=page+1 %>">Next</a>
+                    <a  class="page-link" href="<%= pageUrl(page +1) %>">Next</a>
                 </li>
                 <% } else{ %>
                     <li class="page-item disabled">
