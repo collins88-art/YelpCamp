@@ -16,7 +16,7 @@
 
 <%# search form: GET, so the search appears in the address and can be shared %>
 <form action="/campgrounds" method="GET" class="row g-2 align-items-end mb-4" role="search">
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-4">
         <label class="form-label" for="q">Place or name</label>
         <input class="form-control" type="search" id="q" name="q"
                value="<%= search.q %>" maxlength="50" placeholder="e.g. Texas or Misty Creek">
@@ -31,7 +31,15 @@
         <input class="form-control" type="number" id="maxPrice" name="maxPrice"
                value="<%= search.maxPrice ?? '' %>" min="0" step="1" inputmode="numeric">
     </div>
-    <div class="col-12 col-md-2 d-grid">
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="sort">Sort by</label>
+        <select class="form-select" id="sort" name="sort">
+            <% for (const [key, option] of Object.entries(sorts)) { %>
+                <option value="<%= key %>" <%= search.sort === key ? 'selected' : '' %>><%= option.label %></option>
+            <% } %>
+        </select>
+    </div>
+    <div class="col-6 col-md-2 d-grid">
         <button class="btn btn-camp">Search</button>
     </div>
 </form>
@@ -60,6 +68,19 @@
                         <a class="stretched-link camp-card-link" href="/campgrounds/<%= campground._id %>"><%= campground.title %></a>
                     </h2>
                     <p class="text-muted small mb-2"><%= campground.location %></p>
+                    <%# average rating from the aggregation pipeline %>
+                    <p class="small mb-2">
+                        <% if (campground.reviewCount > 0) { %>
+                            <span class="text-warning" aria-hidden="true">★</span>
+                            <span class="visually-hidden">Rated</span>
+                            <strong><%= campground.avgRating.toFixed(1) %></strong>
+                            <span class="text-muted">
+                                (<%= campground.reviewCount %> <%= campground.reviewCount === 1 ? 'review' : 'reviews' %>)
+                            </span>
+                        <% } else { %>
+                            <span class="text-muted">No reviews yet</span>
+                        <% } %>
+                    </p>
                     <p class="camp-card-text"><%= campground.description %></p>
                     <p class="mt-auto mb-0"><strong>$<%= Number.isInteger(campground.price) ? campground.price : campground.price.toFixed(2) %></strong> per night</p>
                 </div>

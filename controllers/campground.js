@@ -14,13 +14,41 @@ const readText= (value) => (typeof value === 'string'? value.trim().slice(0,50):
 const readPrice=(value)=>{
     if(typeof value !== 'string' || value.trim()==='') return null
     const number=Number(value)
-    return Number.isFinite(number) && number >0 ? number: null
+    return Number.isFinite(number) && number >=0 ? number: null
 }
+// the only sort orders we allow: a whitelist. Never sort by whatever the browser sends
+const SORTS = {
+    newest:    { label: 'Newest',             order: { _id: -1 } },
+    rating:    { label: 'Best rated',         order: { avgRating: -1, reviewCount: -1, _id: -1 } },
+    priceLow:  { label: 'Price: low to high', order: { price: 1, _id: -1 } },
+    priceHigh: { label: 'Price: high to low', order: { price: -1, _id: -1 } }
+};
+const readSort=(value) => typeof value ==='string'&& Object.hasOwn(SORTS,value) ? value :'newest'
+
+const RATING_STAGES=[
+    {
+        $lookup:{
+            from:'reviews',    // the collection to join
+            localField:'reviews', // the list of review IDs on each campground
+            foreignField:'_id', // match them to each review's _id
+            as:'reviewDocs'       // put the found reviews in a new list called reviewDocs
+        }
+    },
+      {
+        $addFields: {
+            avgRating: { $avg: '$reviewDocs.rating' },  // average of all the ratings
+            reviewCount: { $size: '$reviewDocs' }        // how many reviews were found
+        }
+    },
+    { $project: { reviewDocs: 0 } }   // drop the full reviews: the cards only need the numbers
+];
 
 const PER_PAGE=20
 module.exports.index=async(req,res)=>{
     // let's read and clean what the vistors search for
     const q= readText(req.query.q)
+    // reading the sort value
+    const sort=readSort(req.query.sort);
     let minPrice=readPrice(req.query.minPrice)
     let maxPrice=readPrice(req.query.maxPrice)
     // checking if minPrice > maxPrice  then we swapped them
@@ -53,10 +81,20 @@ module.exports.index=async(req,res)=>{
     // counting how many campgrounds to skip a page to next page
     const skip =(page -1) * PER_PAGE
     // sorting the newest campgrounds  first on a page . the list for a page
-    const campgrounds= await Campground.find(filter) // one page for the matching campgrounds
-                            .sort({_id:-1}).
-                            skip(skip)
-                            .limit(PER_PAGE)
+    // const campgrounds= await Campground.find(filter) // one page for the matching campgrounds
+    //                         .sort({_id:-1}).
+    //                         skip(skip)
+    //                         .limit(PER_PAGE)
+    const order=SORTS[sort].order;
+    const pipeline= [{$match:filter}]
+    if (sort === 'rating') {
+        // need every average BEFORE sorting by it
+        pipeline.push(...RATING_STAGES, { $sort: order }, { $skip: skip }, { $limit: PER_PAGE });
+    } else {
+        // sort and take one page first, then work out averages for just those 20
+        pipeline.push({ $sort: order }, { $skip: skip }, { $limit: PER_PAGE }, ...RATING_STAGES);
+    }
+    const campgrounds= await Campground.aggregate(pipeline)
     //  The full campgrounds for the map. Now showing only the matching campgrounds on the map
     const mapCampgrounds= await Campground.find(filter).select('geometry title description');
       // NEW: page links that keep the search, e.g. /campgrounds?q=texas&page=2
@@ -64,7 +102,7 @@ module.exports.index=async(req,res)=>{
     if (q) searchParams.set('q', q);
     if (minPrice !== null) searchParams.set('minPrice', minPrice);
     if (maxPrice !== null) searchParams.set('maxPrice', maxPrice);
-
+    if(sort !=='newest') searchParams.set('sort',sort);
     const pageUrl = (n) => {
             const params = new URLSearchParams(searchParams);
             params.set('page', n);
@@ -78,7 +116,8 @@ module.exports.index=async(req,res)=>{
         totalPages,
         total,
         pageUrl,
-        search: { q, minPrice, maxPrice },
+        sorts:SORTS,
+        search: { q, minPrice, maxPrice,sort },
         isSearching: Boolean(q || minPrice !== null || maxPrice !== null),
         maptilerKey: process.env.MAPTILER_KEY
     })
