@@ -6,7 +6,7 @@ maptilersdk.config.apiKey = maptilerKey;
 const map = new maptilersdk.Map({
     container: 'cluster-map',
     style: maptilersdk.MapStyle.STREETS,
-    center: [-98, 39], // only used for a moment, before fitBounds
+    center: [-1, 6], // only used for a moment, before fitBounds
     zoom: 3
 });
 
