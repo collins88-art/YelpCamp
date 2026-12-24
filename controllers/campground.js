@@ -114,7 +114,17 @@ module.exports.showCampground=async(req,res)=>{
         req.flash('error','Campground not found')
         return res.redirect('/campgrounds')
     }
-    res.render('campgrounds/show', { camp, maptilerKey: process.env.MAPTILER_KEY })
+    // iterating through reviews and taking only the rating
+    const ratings=camp.reviews.map((review)=>review.rating)
+    const reviewCount=ratings.length 
+    const avgRating= reviewCount ? ratings.reduce((total,rating) => total + rating,0)/reviewCount : null;
+    res.render('campgrounds/show', 
+        { 
+            camp,
+            avgRating,
+            reviewCount, 
+            maptilerKey: process.env.MAPTILER_KEY 
+        })
 }
 //renderEditForm
 module.exports.renderEditForm=async(req,res)=>{

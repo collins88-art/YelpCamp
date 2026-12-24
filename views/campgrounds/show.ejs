@@ -93,7 +93,18 @@
             </div>
         <% } %>
 
-        <h2 class="h5 mb-3">Reviews (<%= camp.reviews.length %>)</h2>
+        <%# Showing average rating if there's a review on a campground %>
+        <% if(avgRating !== null){ %>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                 <p class="starability-result mb-0" data-rating="<%= Math.round(avgRating) %>">
+                    Rated: <%= avgRating.toFixed(1) %> out of 5 stars
+                </p>
+                 <span class="fw-bold"><%= avgRating.toFixed(1) %></span>
+                 <span class="text-muted">
+                     from <%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %>
+                </span>
+            </div>
+            <% } %>
 
         <% if (!currentUser) { %>
             <p><a class="link-camp" href="/login">Log in</a> to leave a review.</p>
