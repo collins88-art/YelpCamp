@@ -1,0 +1,96 @@
+<% layout('layouts/boilerplate') %>
+<link rel="stylesheet" href="/stylesheets/stats.css">
+
+<% const summary = (data) => data.labels.map((label, i) => `${label}: ${data.counts[i]}`).join(', '); %>
+
+<h1 class="h3 mb-1">YelpCamp stats</h1>
+<p class="text-muted mb-4">Overview dasnboard of the business.</p>
+
+<%# 1. How big is the business? %>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <p class="kpi-label">Campgrounds</p>
+            <p class="kpi-value"><%= kpis.campgrounds.toLocaleString() %></p>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <p class="kpi-label">Reviews</p>
+            <p class="kpi-value"><%= kpis.reviews.toLocaleString() %></p>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <p class="kpi-label">Average price</p>
+            <p class="kpi-value"><%= kpis.avgPrice === null ? '–' : '$' + kpis.avgPrice.toFixed(2) %></p>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <p class="kpi-label">Average rating</p>
+            <p class="kpi-value"><%= kpis.avgRating === null ? '–' : kpis.avgRating.toFixed(1) + ' / 5' %></p>
+        </div></div>
+    </div>
+</div>
+
+<%# 2 and 3. Where are they, and how are they priced? %>
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h2 class="h6">Campgrounds per state or country (top 10)</h2>
+            <div class="chart-box">
+                <canvas id="regionChart" role="img"
+                        aria-label="Bar chart of campgrounds per state or country. <%= summary(chartData.states) %>"></canvas>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h2 class="h6">Campgrounds per price range (per night)</h2>
+            <div class="chart-box">
+                <canvas id="priceChart" role="img"
+                        aria-label="Bar chart of campgrounds per price range. <%= summary(chartData.prices) %>"></canvas>
+            </div>
+        </div></div>
+    </div>
+</div>
+
+<%# 4. Which are the best? %>
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <h2 class="h6">Top 5 rated</h2>
+    <% if (!topRated.length) { %>
+        <p class="text-muted mb-0">No reviews yet, so there's nothing to rank.</p>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Campground</th>
+                        <th scope="col">Location</th>
+                        <th scope="col" class="text-end">Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% topRated.forEach((camp, i) => { %>
+                        <tr>
+                            <td><%= i + 1 %></td>
+                            <td><a href="/campgrounds/<%= camp._id %>"><%= camp.title %></a></td>
+                            <td><%= camp.location %></td>
+                            <td class="text-end">
+                                <%= camp.avgRating.toFixed(1) %>
+                                <span class="text-muted">(<%= camp.reviewCount %>)</span>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div></div>
+
+<%# chart data for statsCharts.js: a sealed envelope, never run, so the CSP allows it %>
+<script type="application/json" id="stats-data"><%- JSON.stringify(chartData).replace(/</g, '\\u003c') %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+<script src="/javascripts/statsChart.js"></script>

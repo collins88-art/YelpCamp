@@ -14,6 +14,9 @@
                 <a <%- linkAttrs('/') %> href="/">Home</a>
                 <a <%- linkAttrs('/campgrounds') %> href="/campgrounds">All Campgrounds</a>
                 <a <%- linkAttrs('/campgrounds/new') %> href="/campgrounds/new">New Campground</a>
+                <% if (currentUser) { %>
+                <a <%- linkAttrs('/stats') %> href="/stats">Stats</a>
+                    <% } %>
             </div>
 
             <div class="navbar-nav ms-auto">
