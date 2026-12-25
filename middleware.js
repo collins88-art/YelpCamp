@@ -13,6 +13,13 @@ module.exports.isLoggedIn=(req,res,next)=>{
         next();
 }
 
+module.exports.isAdmin=(req,res,next)=>{
+    if(req.user.role !=='admin'){
+        return next( new ExpressError("You don't have permission to see this page."),403)
+    }
+    next();
+}
+
 
 module.exports.storeReturnTo = (req, res, next) => {
     if (req.session.returnTo) {
