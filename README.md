@@ -2,7 +2,7 @@
 
 A full-stack campground review web application where users can browse campgrounds on a map, add their own with photos, and leave star-rated reviews.
 
-**Live site:** [your-app-name.onrender.com](https://yelpcamp-6pbv.onrender.com)
+**Live site:** [yelpcamp-6pbv.onrender.com](https://yelpcamp-6pbv.onrender.com)
 *(Hosted on Render's free plan, so the first visit after a quiet spell can take about a minute to wake up.)*
 
 Built while following Colt Steele's *The Web Developer Bootcamp*, and extended beyond the course as I learn backend development with Node.js, Express and MongoDB.
@@ -15,16 +15,20 @@ Built while following Colt Steele's *The Web Developer Bootcamp*, and extended b
 - **Maps**: each campground's location is geocoded with MapTiler and shown on a map with a marker and popup
 - **Cluster map**: all campgrounds on one map, grouped into clusters that split as you zoom in
 - **Pagination**: the campground list loads 20 at a time, while the map still shows every campground using a lighter query
-- **Reviews and ratings**: reviews with a required 1 to 5 star rating
-- **Authorization**: only the author of a campground or review can edit or delete it
+- **Search and filters**: search by name or location and filter by price range; filters stay in the URL, so results can be shared and pagination keeps them
+- **Sorting**: newest, highest rated, or price low to high and high to low
+- **Reviews and ratings**: reviews with a required 1 to 5 star rating, and each campground's average rating and review count, calculated with a MongoDB aggregation pipeline
+- **Admin stats dashboard**: totals, campgrounds by state, price ranges and the top-rated campgrounds, shown as KPI cards and Chart.js charts, built with aggregation pipelines (`$group`, `$bucket`, `$lookup`)
+- **Roles and authorization**: users are either `user` or `admin`; only admins can open the dashboard, and only the author of a campground or review can edit or delete it
 - **Validation**: client-side (Bootstrap) and server-side (Joi) validation
 - **Responsive design**: a custom design system built on Bootstrap 5, for phones and laptops
 
 ## Security
 
 - **Content Security Policy** with Helmet: scripts, images and connections load only from trusted sources, with no inline scripts
-- **Mongo injection protection**: Mongoose `sanitizeFilter` plus custom middleware that removes `$` and `.` keys from user input
+- **Mongo injection protection**: Mongoose `sanitizeFilter` plus custom middleware that removes `$` and `.` keys from user input; search text is regex-escaped, and sort options come from a fixed whitelist
 - **XSS protection**: a custom Joi rule rejects HTML in user text, EJS escapes output, and map data is passed as JSON rather than inline code
+- **Role-based access**: every user starts as `user` (least privilege); admin can only be granted directly in the database, and the register form ignores any `role` it is sent. Protected routes are checked on the server, not just hidden in the navbar
 - **Session cookies**: `httpOnly`, `sameSite`, and `secure` in production, with a custom cookie name
 - **Error handling**: visitors see friendly messages, while technical details stay in the server logs
 - **Secrets** kept in environment variables, never in the code
@@ -37,6 +41,7 @@ Built while following Colt Steele's *The Web Developer Bootcamp*, and extended b
 | Database | MongoDB Atlas, Mongoose |
 | Authentication | Passport.js, passport-local-mongoose, express-session, connect-mongo |
 | Views | EJS, ejs-mate, Bootstrap 5 |
+| Charts | Chart.js |
 | Maps | MapTiler (geocoding and SDK) |
 | File uploads | Multer, Cloudinary |
 | Validation | Joi, sanitize-html |
@@ -51,13 +56,13 @@ YelpCamp/
 ├── middleware.js     # Login, ownership and validation checks
 ├── schemas.js        # Joi validation schemas, including the escapeHTML rule
 ├── cloudinary/       # Cloudinary and upload storage config
-├── controllers/      # Route logic (campgrounds, reviews, users)
+├── controllers/      # Route logic (campgrounds, reviews, users, stats)
 ├── models/           # Mongoose models (Campground, Review, User)
 ├── routes/           # Express routers
 ├── views/            # EJS templates
 ├── public/           # Static files: JavaScript, CSS and images
 ├── seeds/            # Script to fill a local database with sample data
-└── utils/            # Error helpers and input sanitizer
+└── utils/            # Error helpers, input sanitizer and shared aggregation stages
 ```
 
 ## Running Locally
@@ -93,6 +98,11 @@ YelpCamp/
    npm start
    ```
 6. Open http://localhost:3000
+7. (Optional) To see the stats dashboard, make your user an admin in `mongosh`:
+   ```js
+   use yelp-camp
+   db.users.updateOne({ username: 'your_username' }, { $set: { role: 'admin' } })
+   ```
 
 ## Deployment
 
@@ -106,14 +116,15 @@ The live site runs on **Render** (Frankfurt region) with a **MongoDB Atlas** dat
 - Uploading files and storing images in the cloud
 - Geocoding addresses and displaying data with GeoJSON on interactive maps
 - Paginating data with `sort`, `skip` and `limit`, and keeping queries light with projections
+- Building search and filters from query strings, and keeping them in shareable URLs
+- Writing MongoDB aggregation pipelines (`$match`, `$lookup`, `$group`, `$bucket`, `$sort`) and ordering stages for speed
+- Turning business questions into a dashboard with KPIs and charts
+- Role-based access control: the difference between authentication and authorization, and between 401 and 403
 - Protecting an app against injection, XSS and cookie attacks, and setting a Content Security Policy
 - Deploying to the cloud with environment-based configuration
 
 ## Next Steps
 
-- Search and filters
-- Average rating with MongoDB aggregation
-- A stats dashboard with charts
 - Password reset by email
 - Rate limiting for login attempts
 - Automated tests

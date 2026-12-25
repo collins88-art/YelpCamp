@@ -15,7 +15,7 @@ module.exports.isLoggedIn=(req,res,next)=>{
 
 module.exports.isAdmin=(req,res,next)=>{
     if(req.user.role !=='admin'){
-        return next( new ExpressError("You don't have permission to see this page."),403)
+        return next( new ExpressError("You don't have permission to see this page.",403))
     }
     next();
 }
