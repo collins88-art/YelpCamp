@@ -16,5 +16,13 @@ router.route('/login')
     // passport.authenticate logs the user in and clears req.session
     // Now we can use res.locals.returnTo to redirect the user after login
 router.get('/logout', Users.logout);
+router.route('/forgot-password')
+    .get(Users.renderForgotForm)
+    .post(catchAsync(Users.sendResetLink));
+    
+router.route('/reset-password/:token')
+    .get(catchAsync(Users.renderResetForm))
+    .post(catchAsync(Users.resetPassword));
+
 
 module.exports=router;

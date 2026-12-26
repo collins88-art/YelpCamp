@@ -1,4 +1,3 @@
-const { required } = require('joi');
 const mongoose=require('mongoose')
 const Schema = mongoose.Schema;
 const passportLocalMongoose=require('passport-local-mongoose').default;
@@ -15,7 +14,10 @@ const userSchema=new Schema({
         type:String,
         enum:['user','admin'],
         default:'user'
-    }
+    },
+    // password reset
+    resetPasswordHash:String,
+    resetPasswordExpires:Date
 });
 
 userSchema.plugin(passportLocalMongoose)
