@@ -2,7 +2,7 @@
 // Render's free plan blocks normal email ports, so we can't use SMTP there.
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
-module.exports.sendEmail= async({to,subject,text,HTML})=>{
+module.exports.sendEmail= async({to,subject,text,html})=>{
     // if there's no key 
     if(!process.env.BREVO_API_KEY){
         console.log(`\n--- Email to ${to} ---\nSubject: ${subject}\n\n${text}\n----------\n`);
@@ -16,7 +16,7 @@ module.exports.sendEmail= async({to,subject,text,HTML})=>{
             accept:'application/json'
         },
         body:JSON.stringify({
-            sender:{name:'YelpCamp',email:process.env.MAIL_FORM},
+            sender:{name:'YelpCamp',email:process.env.MAIL_FROM},
             to:[{email:to}],
             subject,
             textContent:text,
