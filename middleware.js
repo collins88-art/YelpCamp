@@ -1,6 +1,6 @@
 const Campground=require('./models/campground');
 const Review=require('./models/reviews');
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit,ipKeyGenerator } = require('express-rate-limit');
 
 const {campgroundSchema,reviewSchema}=require('./schemas');
 const ExpressError=require('./utils/ExpressError');
@@ -71,19 +71,37 @@ module.exports.validateReview=(req,res,next)=>{
     }
 }
 
-
-module.exports.loginLimiter= rateLimit({
-    windowMs:15*60*1000,
-    limit:5,
-    skipSuccessfulRequests:true,
-    requestWasSuccessful:(req)=>Boolean(req.user),
-    standardHeaders:'draft-8',
-    legacyHeaders:false,
-    handler:(req,res)=>{
-        req.flash('error', 'Too many failed login attempts. Please wait 15 minutes and try again.');
+// one address can fail 20 times in 15 minutes, whatever usernames it tries
+module.exports.loginIpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (req) => Boolean(req.user),
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (req, res) => {
+        req.flash('error', 'Too many failed login attempts from this network. Please wait 15 minutes and try again.');
         res.redirect('/login');
     }
-})
+});
+
+// one username on one address gets 5 wrong passwords, so others on the same laptop or Wi-Fi can still log in
+module.exports.loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (req) => Boolean(req.user),
+    keyGenerator: (req) => {
+        const username = String(req.body.username || '').trim().toLowerCase();
+        return `${ipKeyGenerator(req.ip)}:${username}`;
+    },
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (req, res) => {
+        req.flash('error', 'Too many failed login attempts for this account. Please wait 15 minutes and try again.');
+        res.redirect('/login');
+    }
+});
 
 module.exports.forgotPasswordLimiter=rateLimit({
     windowMs:60 *60 *1000,
