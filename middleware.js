@@ -1,5 +1,6 @@
 const Campground=require('./models/campground');
 const Review=require('./models/reviews');
+const { rateLimit } = require('express-rate-limit');
 
 const {campgroundSchema,reviewSchema}=require('./schemas');
 const ExpressError=require('./utils/ExpressError');
@@ -69,3 +70,28 @@ module.exports.validateReview=(req,res,next)=>{
         next()
     }
 }
+
+
+module.exports.loginLimiter= rateLimit({
+    windowMs:15*60*1000,
+    limit:5,
+    skipSuccessfulRequests:true,
+    requestWasSuccessful:(req)=>Boolean(req.user),
+    standardHeaders:'draft-8',
+    legacyHeaders:false,
+    handler:(req,res)=>{
+        req.flash('error', 'Too many failed login attempts. Please wait 15 minutes and try again.');
+        res.redirect('/login');
+    }
+})
+
+module.exports.forgotPasswordLimiter=rateLimit({
+    windowMs:60 *60 *1000,
+    limit:3,
+    standardHeaders:'draft-8',
+    legacyHeaders:false,
+      handler: (req, res) => {
+        req.flash('error', 'Too many reset requests. Please try again in an hour.');
+        res.redirect('/forgot-password');
+    }
+})
