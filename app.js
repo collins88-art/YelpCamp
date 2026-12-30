@@ -1,5 +1,5 @@
 if(process.env.NODE_ENV !== 'production'){
-    require('dotenv').config();
+    require('dotenv').config({quiet:true});
 }
 
 
@@ -160,7 +160,11 @@ app.use((err,req,res,next)=>{
     res.status(statusCode).render('error',{err});
 });
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
+if(require.main===module){
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
-});
+})
+};
+
+module.exports = { app, store };
