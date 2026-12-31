@@ -1,0 +1,8 @@
+const express = require('express');
+const router = express.Router();
+const catchAsync = require('../utils/catchAsync');
+const api = require('../controllers/api');
+
+router.get('/campgrounds/:id', catchAsync(api.showCampground));
+
+module.exports = router;

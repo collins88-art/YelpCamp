@@ -27,6 +27,7 @@ const campgroundRoutes=require('./routes/campground');
 const reviewRoutes=require('./routes/review')
 const UsersRoutes=require('./routes/user');
 const statsRoutes = require('./routes/stats');
+const apiRoutes = require('./routes/api');
 
 mongoose.set('sanitizeFilter',true);
 
@@ -140,6 +141,7 @@ app.use('/',UsersRoutes)
 app.use('/campgrounds',campgroundRoutes);
 app.use('/campgrounds/:id/reviews',reviewRoutes)
 app.use('/stats', statsRoutes);
+app.use('/api',apiRoutes);
 
 
 // NEW: count the campgrounds and send the number to the home page
