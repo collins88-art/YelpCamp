@@ -1,3 +1,5 @@
+const { SORTS } = require('./search');
+
 module.exports.RATING_STAGES=[
     {
         $lookup:{
@@ -15,3 +17,14 @@ module.exports.RATING_STAGES=[
     },
     { $project: { reviewDocs: 0 } }   // drop the full reviews: the cards only need the numbers
 ];
+
+
+// one page of campgrounds with their average ratings, in the order asked for
+module.exports.campgroundPagePipeline = ({ filter, sort, skip, limit }) => {
+    const onePage = [{ $sort: SORTS[sort].order }, { $skip: skip }, { $limit: limit }];
+    // sorting by rating needs every average first; any other sort only needs averages for this page
+    if (sort === 'rating') {
+        return [{ $match: filter }, ...module.exports.RATING_STAGES, ...onePage];
+    }
+    return [{ $match: filter }, ...onePage, ...module.exports.RATING_STAGES];
+};

@@ -1,8 +1,6 @@
 const Campground=require('../models/campground');
-const mongoose= require('mongoose')
-const { RATING_STAGES } = require('../utils/pipeline');
-const {escapeRegex,readText,readPrice,SORTS,readSort}=require('../utils/search')
-
+const { campgroundPagePipeline } = require('../utils/pipeline');
+const { SORTS, readSearch, readPage } = require('../utils/search');
 
 const maptilerClient = require('@maptiler/client')
 maptilerClient.config.apiKey = process.env.MAPTILER_KEY
@@ -11,57 +9,20 @@ const {cloudinary}=require('../cloudinary');
 //index page
 
 const PER_PAGE=20
-module.exports.index=async(req,res)=>{
-    // let's read and clean what the vistors search for
-    const q= readText(req.query.q)
-    // reading the sort value
-    const sort=readSort(req.query.sort);
-    let minPrice=readPrice(req.query.minPrice)
-    let maxPrice=readPrice(req.query.maxPrice)
-    // checking if minPrice > maxPrice  then we swapped them
-    if(minPrice!==null && maxPrice !== null && minPrice > maxPrice){
-        [minPrice,maxPrice]=[maxPrice,minPrice]
-    }
+module.exports.index = async (req, res) => {
+    // read and clean the search, and turn it into a MongoDB filter
+    const { q, sort, minPrice, maxPrice, filter } = readSearch(req.query);
+    let page = readPage(req.query.page);
 
-    // turning search  queries or items into mongo conditions
-    const filter ={}
-    if(q){
-        const pattern = new RegExp(escapeRegex(q),'i');
-        filter.$or=[{title:pattern},{location:pattern}]
-    }
-    if(minPrice !== null || maxPrice !== null){
-        const price={}
-        if(minPrice !==null)price.$gte=minPrice
-        if(maxPrice !==null)price.$lte=maxPrice
-        //our own checked numbers, so tell sanitizeFilter to let these operators through 
-        filter.price=mongoose.trusted(price);
-    }
-    //read and cleaning the page number from req.query.page
-    let page =parseInt(req.query.page,10)
-    if(!Number.isInteger(page) || page < 1) page=1
-    //count and workout pages
-    //counting the total campground that only matches
-    const  total=  await Campground.countDocuments(filter);
-    const totalPages = Math.max(1,Math.ceil(total / PER_PAGE))
-    //controlling outbound pages
-    if(page > totalPages)page=totalPages
-    // counting how many campgrounds to skip a page to next page
-    const skip =(page -1) * PER_PAGE
-    // sorting the newest campgrounds  first on a page . the list for a page
-    // const campgrounds= await Campground.find(filter) // one page for the matching campgrounds
-    //                         .sort({_id:-1}).
-    //                         skip(skip)
-    //                         .limit(PER_PAGE)
-    const order=SORTS[sort].order;
-    const pipeline= [{$match:filter}]
-    if (sort === 'rating') {
-        // need every average BEFORE sorting by it
-        pipeline.push(...RATING_STAGES, { $sort: order }, { $skip: skip }, { $limit: PER_PAGE });
-    } else {
-        // sort and take one page first, then work out averages for just those 20
-        pipeline.push({ $sort: order }, { $skip: skip }, { $limit: PER_PAGE }, ...RATING_STAGES);
-    }
-    const campgrounds= await Campground.aggregate(pipeline)
+    // count only the matching campgrounds, and keep the page inside the real range
+    const total = await Campground.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (page > totalPages) page = totalPages;
+    const skip = (page - 1) * PER_PAGE;
+
+    const campgrounds = await Campground.aggregate(
+        campgroundPagePipeline({ filter, sort, skip, limit: PER_PAGE })
+    )
     //  The full campgrounds for the map. Now showing only the matching campgrounds on the map
     const mapCampgrounds= await Campground.find(filter).select('geometry title description');
       // NEW: page links that keep the search, e.g. /campgrounds?q=texas&page=2
