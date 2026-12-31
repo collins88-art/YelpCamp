@@ -155,11 +155,18 @@ app.all(/(.*)/,(req,res,next)=>{
     next(new ExpressError('Page Not Found',404))
 })
 // error handler
-app.use((err,req,res,next)=>{
-    const {statusCode=500}=err
-    if(!err.message) err.message='Something went wrong'
-    if(statusCode >= 500) console.error(err) // visitors don't see the details, so print them here
-    res.status(statusCode).render('error',{err});
+app.use((err, req, res, next) => {
+    const { statusCode = 500 } = err;
+    if (!err.message) err.message = 'Something went wrong';
+    if (statusCode >= 500) console.error(err); // visitors don't see the details, so print them here
+
+    // programs can't read our HTML error page, so the API gets JSON
+    if (req.originalUrl.startsWith('/api')) {
+        const message = statusCode >= 500 ? 'Something went wrong on our side' : err.message;
+        return res.status(statusCode).json({ error: message });
+    }
+
+    res.status(statusCode).render('error', { err });
 });
 
 if(require.main===module){
